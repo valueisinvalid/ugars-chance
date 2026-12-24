@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readmark · Reading library</title>
+<link rel="icon" href="icon32.png">
+<link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="logo"><img width="36" height="36" src="icon128.png" alt="">Readmark</div>
+<div class="spacer"></div>
+<button class="quiet" id="choose">Choose a story</button>
+<button class="quiet" id="help">How it works</button>
+<button id="add" class="primary"><span aria-hidden="true">＋</span> Add text</button>
+</div></header>
+<div id="alert" class="wrap" hidden role="alert"></div>
+<div class="wrap layout">
+<aside>
+<div class="row"><h2>Reading list</h2><span id="count"></span></div>
+<input id="search" type="search" placeholder="Search saved articles" aria-label="Search library">
+<div class="row"><h3>Filters</h3><button id="reset" class="text">Reset</button></div>
+<div class="presets"><button id="easy">Short &amp; easy</button><button id="hard">Long &amp; harder</button></div>
+<div class="filter">
+<label for="words">Word count</label>
+<div><select id="words" aria-label="Word count comparison"><option value="any">Any length</option><option value="low">At most</option><option value="high">Over</option></select><input id="wordsLimit" type="number" aria-label="Word count threshold" min="1" max="99999" value="900" step="1"></div>
+<label for="grade">English grade</label>
+<div><select id="grade" aria-label="Grade comparison"><option value="any">Any grade</option><option value="low">At most</option><option value="high">Over</option></select><input id="gradeLimit" aria-label="Grade threshold" type="number" value="9" step="0.1" min="0" max="99"></div>
+</div>
+<label class="loose"><input type="checkbox" id="flex" checked> Include close matches</label>
+<div class="small" id="range" aria-live="polite"></div>
+<div class="sort row"><span id="matching" aria-live="polite"></span><select aria-label="Sort by" id="sort"><option value="new">Newest first</option><option value="words">Shortest first</option><option value="grade">Easiest first</option><option value="long">Longest first</option><option value="tough">Hardest first</option></select></div>
+<div id="list"></div>
+</aside>
+<main>
+<section id="desk">
+<div class="eyebrow">Your reading desk</div>
+<h1>Choose a story.</h1>
+<form id="linkform">
+<label for="link">Have an article in mind?</label>
+<div class="linkrow"><input id="link" type="text" inputmode="url" required placeholder="Paste an article link" maxlength="2200" autocomplete="off"><button class="primary" id="convert">Create PDF ↓</button></div>
+</form>
+<div class="small" id="publishersline">Aeon · The Conversation · Quanta Magazine · Gates Notes</div>
+<div id="linkmessage" role="status" hidden></div>
+<div class="discoverhead">
+<div><h2 id="prompt">Not sure what to choose?</h2><p id="subprompt">Set your filters or explore a mix of lengths.</p></div>
+<button id="suggest">See 7 recommendations</button>
+</div>
+<section id="picks" hidden>
+<div class="row" id="picknav"><button class="text" id="back">← Previous</button><span id="progress" role="status"></span><button class="text" id="newscan">Refresh sources</button></div>
+<div id="cards"></div>
+<div class="row" id="bottomnav"><button id="more" class="primary">Another 7 →</button><button class="text" id="restart">Start over</button></div>
+<details id="origin"><summary>Sources and estimates</summary>
+<div id="reports"></div>
+<p>Word counts and English reading grades come from the publisher’s feed or a previous count. Archived entries use a saved title, link and scores. An article page is fetched only when selected. Unscored stories have no estimated grade. If close matches are enabled, any remaining places can include clearly labeled alternatives outside your targets.</p>
+</details>
+</section>
+<div id="alternative" class="row"><button id="browse" class="text">Browse publishers ↗</button><button id="sample" class="text">Try a sample</button></div>
+</section>
+<section id="reader" hidden>
+<div id="excluded" hidden></div>
+<div class="tools row">
+<button id="copy">Copy text</button><button id="download">Download .txt</button><button id="pdf" class="primary">Download PDF</button>
+<div class="spacer"></div><button class="quiet" id="edit">Edit</button><button class="quiet" id="remove">Delete</button>
+</div>
+<article>
+<div class="eyebrow" id="source"></div>
+<h1 id="title"></h1>
+<div id="byline"></div>
+<div class="stats"><div><b id="length"></b>Words</div><div><b id="time"></b>Reading time</div><div><b id="level"></b>Est. grade</div><div><b id="avg"></b>Words / sentence</div></div>
+<div id="warning" hidden></div>
+<details id="vocab"><summary>Words to study</summary>
+<p class="small">Longer words outside a common English word list, with repeated words first. Select one to highlight it in the text.</p>
+<div id="terms"></div>
+</details>
+<div id="body"></div>
+</article>
+</section>
+</main></div>
+<dialog id="editor"><form id="entry">
+<div class="row"><h2 id="formtitle">Add text</h2><button class="quiet close" type="button" aria-label="Close">✕</button></div>
+<label for="headline">Title <span>optional</span></label><input id="headline" maxlength="500" placeholder="Use the opening words">
+<label for="url">Article link <span>optional</span></label><input type="url" id="url" placeholder="https://" pattern="https?://.+" maxlength="2000">
+<div class="row"><label for="content">Article text</label><button type="button" id="import" class="text">Open .txt</button></div>
+<input type="file" hidden id="file" accept=".txt,text/plain">
+<textarea id="content" required maxlength="750000" placeholder="Paste the article body here. Leave out the navigation and comments."></textarea>
+<div class="row"><span class="small" id="live"></span><button class="primary" id="save">Save article</button></div>
+</form></dialog>
+<dialog id="publishers"><div class="row"><h2>Choose a source</h2><button class="quiet close" aria-label="Close">✕</button></div><p id="hint">Open the original article, then copy its address to Readmark.</p><div class="sources">
+<a href="https://aeon.co" target="_blank" rel="noreferrer">Aeon</a>
+<a href="https://theconversation.com/global" target="_blank" rel="noreferrer">The Conversation</a>
+<a href="https://www.quantamagazine.org" target="_blank" rel="noreferrer">Quanta Magazine</a>
+<a href="https://www.gatesnotes.com" target="_blank" rel="noreferrer">Gates Notes</a>
+</div>
+</dialog>
+<dialog id="guide">
+<div class="row"><h2>How it works</h2><button class="quiet close" aria-label="Close">✕</button></div>
+<h3>Choose one article</h3><p id="how"></p>
+<h3>Filter recommendations and saved stories</h3><p>Start with 900 words and grade 9. “Short &amp; easy” looks below both targets. “Long &amp; harder” looks above both. Include close matches allows 15% extra room on word count and one grade on difficulty. If fewer than seven fit, remaining suggestions are marked outside filters. Switch off close matches for exact cutoffs. Change either number or set one rule to “Any” to use just the other. Reset clears filters and search.</p>
+<h3>Read the estimates</h3><p>Word count covers the extracted text, including any section headings. It may differ from a publisher’s count. The Flesch–Kincaid grade estimates a US school reading level from sentence length and syllables per word. Lower grades usually mean simpler prose. This is for English, and it can miss technical vocabulary or unfamiliar ideas. Short samples are less reliable. Reading time assumes 200 words per minute.</p>
+<h3>Keep a copy</h3><p>Copy text gives you just the body. PDF and text downloads include the title, available credit and source link. Entries stay in this browser. Clearing its data or removing the extension can erase them. Save important articles as files.</p>
+</dialog>
+<dialog id="confirm"><h2>Delete this article?</h2><p id="delname"></p><div class="row"><button class="close">Cancel</button><button class="primary" id="delete">Delete article</button></div></dialog>
+<div role="status" id="toast" hidden></div>
+<script src="pdf.js"></script>
+<script src="reader.js"></script>
+</body></html>

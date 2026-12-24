@@ -1,0 +1,64 @@
+READMARK • HIZLI BAŞLANGIÇ
+
+Start Readmark.command dosyasına çift tıkla. Uygulama bu Mac’te çalışır.
+Terminal penceresini açık bırak. Yeniden açmak için aynı dosyaya çift tıkla.
+Readmark klasörünü, Readmark.html ve Start Readmark.command dosyalarını
+bir arada tut. Sunucuyu kapatmak için Terminal’de Control-C kullan.
+
+ÖNERİ AL
+
+1. Choose a story ekranında istersen kelime sayısını ve İngilizce okuma
+   seviyesini ayarla. Any length ve Any grade karışık bir liste verir.
+   At most üst sınır, Over alt sınır koyar.
+2. See 7 recommendations ile başlıkları getir. Uygulama açıldığında
+   yayınevlerine istek göndermez. İkinci tur için Another 7 düğmesini
+   kullan. Previous ile önceki listeye dönebilirsin. Elde kalan seçenek
+   sayısı yediden azsa kalanları gösterir.
+3. Önerideki PDF ↓ düğmesiyle listeden çıkmadan PDF indirebilirsin.
+   Bir yazıdaki Read düğmesine basınca yazı sayfası alınır ve metin
+   kitaplığa kaydedilir. Başlığa tıklarsan özgün sayfa açılır.
+4. Download PDF, Download .txt veya Copy text ile kopyanı al. Eksik ya
+   da fazla paragraf görürsen Edit ile düzenle.
+
+DOĞRUDAN PDF AL
+
+Choose a story ekranındaki alana yazının bağlantısını yapıştır ve
+Create PDF düğmesine bas. Metni yapıştırmana gerek yok. Bağlantı daha
+önce kaydedilmişse yerel kopya kullanılır. Sayfanın yeni halini almak
+için önce düzenlemelerini indir, sonra kaydı silip bağlantıyı tekrar aç.
+
+KAYNAKLAR VE TAHMİNLER
+
+Aeon, The Conversation ve Quanta Magazine için yayıncı akışları kullanılır.
+Gates Notes ana sayfası yalnızca JavaScript ile açılıyorsa Archived listing
+etiketli eski kayıtlar gösterilir. Bunlar başlık, kaynak bağlantısı ve önceki
+ölçümlerdir. Tam metin içermezler. Original düğmesi kaynağı açar. Gates Notes
+için Chrome eklentisini sayfa yüklendikten sonra kullanabilirsin. Site erişim
+vermezse bu yazının metni alınamaz.
+
+Bir akış metin de içeriyorsa, Readmark kelime sayısı ve İngilizce okuma
+seviyesini o metinden cihazında hesaplar. Tek tek makale sayfaları taranmaz.
+Yeterli metin veya önceki ölçüm yoksa sayı uydurulmaz. Bu yazılar filtreli
+önerilerde alt sıraya alınır. Seçiminden sonra gerçek metin yeniden sayılır.
+Grade, Flesch–Kincaid formülüne göre tahmini ABD okul sınıfı düzeyidir.
+Düşük değerler genellikle daha kolay metinleri gösterir. Okuma süresi
+dakikada 200 kelime üzerinden hesaplanır. Ücretli bir API kullanılmaz.
+
+Include close matches açıkken kelime sayısında yüzde 15 ve seviyede bir
+sınıf esneklik uygulanır. Örneğin en çok 900 kelime ve 9. sınıf, 1.035
+kelimeye ve 10. sınıfa kadar esneyebilir. Yedi eşleşme yoksa Outside filters
+etiketli alternatifler de sunulur. Kesin sınırlar için kutuyu kapat.
+Filtre değiştirmek veya kaynakları yenilemek yeni bir liste başlatır.
+
+CHROME EKLENTİSİ • İSTEĞE BAĞLI
+
+chrome://extensions adresinde Developer mode seçeneğini aç. Load unpacked
+ile Readmark klasörünü seç. Eklenti zaten yüklüyse yenile simgesine bas.
+Eklentiyi araç çubuğuna sabitle. Açık bir yazıda simgeye basarak metni al.
+Eklenti yalnızca dört yayıncıya erişim ister ve yerel sunucuya ihtiyaç
+duymaz. Gates Notes bağlantısının yüklenmesi için geçici sekme açabilir.
+
+Kitaplıklar tarayıcı ve açılış yöntemine göre ayrıdır. Önemli yazılarını
+PDF veya TXT olarak indir. Bazı özel karakterlerde tarayıcının yazdırma
+penceresinden Save as PDF seçmen gerekebilir. Yerel yardımcı yalnızca bu
+bilgisayardan erişilebilir. Yayıncı sayfalarını bellekte 15 dakika tutar.

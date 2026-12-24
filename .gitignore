@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.pdf
+*.log
+.DS_Store
+.env*
+.local-key
+__pycache__/
+*.pyc

@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Readmark",
+  "description": "Get article recommendations by length and reading level, or turn a publisher link into a PDF.",
+  "version": "2.1.0",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "action": {
+    "default_title": "Save article or open Readmark"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "host_permissions": [
+    "https://aeon.co/*",
+    "https://www.aeon.co/*",
+    "https://theconversation.com/*",
+    "https://www.theconversation.com/*",
+    "https://quantamagazine.org/*",
+    "https://www.quantamagazine.org/*",
+    "https://gatesnotes.com/*",
+    "https://www.gatesnotes.com/*"
+  ]
+}

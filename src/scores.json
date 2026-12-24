@@ -1,0 +1,110 @@
+[
+  {
+    "title": "Anatomy class without the cutting",
+    "source": "Gates Notes",
+    "url": "https://www.gatesnotes.com/home/home-page-topic/reader/the-body",
+    "metrics": { "words": 819, "grade": 7.6, "minutes": 5 }
+  },
+  {
+    "title": "My end-of-year book list",
+    "source": "Gates Notes",
+    "url": "https://www.gatesnotes.com/home/home-page-topic/reader/holiday-books-2026",
+    "metrics": { "words": 834, "grade": 8.5, "minutes": 5 }
+  },
+  {
+    "title": "How much do leaders really matter?",
+    "source": "Gates Notes",
+    "url": "https://www.gatesnotes.com/home/home-page-topic/reader/profits-prophets-coaches-and-kings",
+    "metrics": { "words": 908, "grade": 10.5, "minutes": 5 }
+  },
+  {
+    "title": "How Steve Jobs evolved after Apple fired him",
+    "source": "Gates Notes",
+    "url": "https://www.gatesnotes.com/home/home-page-topic/reader/steve-jobs-in-exile",
+    "metrics": { "words": 1099, "grade": 8.6, "minutes": 6 }
+  },
+  {
+    "title": "A spectacular novel that will keep you warm throughout the winter",
+    "source": "Gates Notes",
+    "url": "https://www.gatesnotes.com/home/home-page-topic/reader/theo-of-golden",
+    "metrics": { "words": 607, "grade": 7.2, "minutes": 4 }
+  },
+  {
+    "title": "What is a non-foolish risk?",
+    "source": "Aeon",
+    "url": "https://aeon.co/essays/to-flourish-you-need-the-right-theory-of-risk",
+    "metrics": { "words": 3028, "grade": 9.4, "minutes": 16 }
+  },
+  {
+    "title": "The energy of thought",
+    "source": "Aeon",
+    "url": "https://aeon.co/essays/all-our-models-of-how-the-mind-functions-are-missing-something",
+    "metrics": { "words": 3032, "grade": 12.3, "minutes": 16 }
+  },
+  {
+    "title": "Clint Eastwood: the Hollywood legend who was never afraid to take risks",
+    "source": "The Conversation",
+    "url": "https://theconversation.com/clint-eastwood-the-hollywood-legend-who-was-never-afraid-to-take-risks-227448",
+    "metrics": { "words": 923, "grade": 10.6, "minutes": 5 }
+  },
+  {
+    "title": "The whole of capitalism",
+    "source": "Aeon",
+    "url": "https://aeon.co/essays/we-need-to-rethink-global-capitalism-to-see-asias-role",
+    "metrics": { "words": 6173, "grade": 15.6, "minutes": 31 }
+  },
+  {
+    "title": "When I vanished",
+    "source": "Aeon",
+    "url": "https://aeon.co/essays/what-altered-states-reveal-about-the-shape-of-the-mind",
+    "metrics": { "words": 3550, "grade": 12.5, "minutes": 18 }
+  },
+  {
+    "title": "The pretendian wars",
+    "source": "Aeon",
+    "url": "https://aeon.co/essays/falsely-claiming-indigenous-identity-is-a-grave-form-of-theft",
+    "metrics": { "words": 4314, "grade": 14.5, "minutes": 22 }
+  },
+  {
+    "title": "Dinosaurs: the best of 2026 research",
+    "source": "The Conversation",
+    "url": "https://theconversation.com/dinosaurs-the-best-of-2026-research-299109",
+    "metrics": { "words": 912, "grade": 12.4, "minutes": 5 }
+  },
+  {
+    "title": "The Year Mathematics Changed Forever",
+    "source": "Quanta Magazine",
+    "url": "https://www.quantamagazine.org/the-year-mathematics-changed-forever-20261223/",
+    "metrics": { "words": 576, "grade": 11, "minutes": 3 }
+  },
+  {
+    "title": "A year ago, protests rocked Iran \u2013 despite a turbulent 12 months, Islamic Republic exudes control",
+    "source": "The Conversation",
+    "url": "https://theconversation.com/a-year-ago-protests-rocked-iran-despite-a-turbulent-12-months-islamic-republic-exudes-control-299067",
+    "metrics": { "words": 1152, "grade": 12.8, "minutes": 6 }
+  },
+  {
+    "title": "Disproof of a Flagship Hypothesis Leaves Computer Scientists Reeling",
+    "source": "Quanta Magazine",
+    "url": "https://www.quantamagazine.org/disproof-of-a-flagship-hypothesis-leaves-computer-scientists-reeling-20261221/",
+    "metrics": { "words": 2635, "grade": 11.2, "minutes": 14 }
+  },
+  {
+    "title": "Why Does Nature Rhyme?",
+    "source": "Quanta Magazine",
+    "url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218/",
+    "metrics": { "words": 1736, "grade": 11.5, "minutes": 9 }
+  },
+  {
+    "title": "These Asteroids Are Spinning So Fast, They Should Self-Destruct. Why Don\u2019t They?",
+    "source": "Quanta Magazine",
+    "url": "https://www.quantamagazine.org/these-asteroids-are-spinning-so-fast-they-should-self-destruct-why-dont-they-20261216/",
+    "metrics": { "words": 1664, "grade": 10.2, "minutes": 9 }
+  },
+  {
+    "title": "A Protein-Folding Expert Would Like a Word With Mathematicians",
+    "source": "Quanta Magazine",
+    "url": "https://www.quantamagazine.org/a-protein-folding-expert-would-like-a-word-with-mathematicians-20261214/",
+    "metrics": { "words": 2274, "grade": 9.7, "minutes": 12 }
+  }
+]
