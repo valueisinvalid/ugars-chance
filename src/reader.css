@@ -133,7 +133,6 @@ button.text:hover {
 .row,
 .linkrow,
 .tools,
-.chiprow,
 .discoverhead,
 .pick,
 .pick-actions,
@@ -346,12 +345,10 @@ h2 {
   line-height: 1.15;
   letter-spacing: -0.055em;
 }
-#subprompt {
-  color: var(--muted);
-  margin-top: 7px;
-  font-size: 15px;
-}
 #suggest {
+  display: flex;
+  margin: 20px auto 0;
+  min-width: min(100%, 320px);
   min-height: 52px;
   font-size: 15px;
   padding-inline: 22px;
@@ -382,15 +379,60 @@ h2 {
     transform: rotate(347deg);
   }
 }
-#any {
-  display: inline-block;
+#custom {
+  font-size: 14px;
+  padding: 10px 16px;
+  gap: 7px;
 }
-.chiprow {
-  gap: 8px;
-  margin-top: 22px;
-  flex-wrap: wrap;
+#custom svg {
+  width: 17px;
+  height: 17px;
 }
-.chiprow button,
+.preferences {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.preferences button {
+  border-radius: 14px;
+  gap: 14px;
+  padding: 18px 20px;
+  font-size: 17px;
+  letter-spacing: -0.035em;
+  justify-content: flex-start;
+  white-space: normal;
+}
+.preferences svg {
+  width: 25px;
+  height: 25px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.preferences button::after {
+  content: "";
+  margin-left: auto;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1px solid #aaa9a1;
+  flex-shrink: 0;
+}
+.preferences [aria-pressed="true"],
+#custom.active {
+  border-color: var(--ink);
+  background: var(--lilac);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.preferences [aria-pressed="true"]::after {
+  border-color: var(--ink);
+  background: var(--ink)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l3.2 3.2L15 6.5' stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' fill='none'/%3E%3C/svg%3E")
+    center / contain;
+}
 .presets button {
   background: transparent;
   border: 1px solid #d7d6ce;
@@ -398,24 +440,14 @@ h2 {
   padding: 10px 17px;
   font-weight: 550;
 }
-.chiprow button:hover,
 .presets button:hover {
   background: #eeede5;
 }
-.chiprow button[aria-pressed="true"],
 .presets button[aria-pressed="true"],
-#custom.active,
 #terms [aria-pressed="true"] {
   border-color: var(--ink);
   background: var(--ink);
   color: white;
-}
-#custom svg {
-  width: 17px;
-  height: 17px;
-}
-#filterSummary {
-  margin: 11px 0 0;
 }
 .small,
 #range,
@@ -800,8 +832,10 @@ textarea {
   .sources a > span:last-child {
     font-size: 12px;
   }
-  .discoverhead {
-    gap: 15px;
+  .preferences button {
+    padding: 16px 13px;
+    gap: 9px;
+    font-size: 15px;
   }
   #suggest {
     font-size: 14px;
@@ -809,6 +843,25 @@ textarea {
   }
   .pick {
     gap: 15px;
+  }
+}
+@media (min-width: 791px) and (max-height: 850px) {
+  .bar {
+    min-height: 70px;
+  }
+  #desk > h1 {
+    margin: 25px 0 18px;
+    font-size: clamp(54px, 6.5vw, 74px);
+  }
+  #discover {
+    margin-top: 26px;
+    padding-top: 20px;
+  }
+  #suggest {
+    margin-top: 16px;
+  }
+  .layout {
+    padding-bottom: 24px;
   }
 }
 @media (max-width: 790px) {
@@ -862,9 +915,26 @@ textarea {
     flex-direction: column;
     align-items: stretch;
   }
-  .discoverhead {
-    align-items: flex-start;
+  .preferences {
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .preferences button {
+    position: relative;
     flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    text-align: left;
+    gap: 12px;
+    border-radius: 12px;
+    padding: 13px;
+  }
+  .preferences button::after {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    width: 16px;
+    height: 16px;
   }
   .tools {
     gap: 6px;
@@ -915,13 +985,13 @@ textarea {
   }
   #desk > h1 {
     font-size: clamp(39px, 11.6vw, 60px);
-    margin: 29px 0 21px;
+    margin: 22px 0 16px;
   }
   .sources {
     gap: 9px;
   }
   .sources a {
-    min-height: 147px;
+    min-height: 138px;
     padding: 13px 12px;
     border-radius: 13px;
   }
@@ -964,26 +1034,33 @@ textarea {
     gap: 5px;
   }
   #discover {
-    margin-top: 26px;
-    padding-top: 24px;
+    margin-top: 20px;
+    padding-top: 17px;
   }
-  #subprompt {
-    font-size: 14px;
-    line-height: 1.4;
+  .layout {
+    padding-bottom: 28px;
+  }
+  #custom {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .preferences {
+    gap: 6px;
+  }
+  .preferences button {
+    padding: 12px 8px 10px;
+    font-size: clamp(12px, 3.35vw, 15px);
+    letter-spacing: -0.04em;
+  }
+  .preferences svg {
+    width: 22px;
+    height: 22px;
   }
   #suggest {
-    min-height: 46px;
-  }
-  .chiprow {
-    gap: 6px;
-    margin-top: 16px;
-  }
-  .chiprow button {
-    font-size: 12px;
-    padding: 10px 9px;
-  }
-  .chiprow #custom {
-    gap: 4px;
+    margin-top: 14px;
+    width: 100%;
+    min-height: 48px;
+    font-size: 15px;
   }
   .pick {
     display: grid;
@@ -1045,18 +1122,7 @@ textarea {
     font-size: 25px;
   }
 }
-@media (max-width: 435px) {
-  #any span {
-    display: none;
-  }
-}
 @media (max-width: 385px) {
-  .chiprow #custom {
-    font-size: 0;
-    gap: 0;
-    width: 39px;
-    height: 39px;
-  }
   #choose {
     display: none;
   }
@@ -1073,10 +1139,6 @@ textarea {
     padding: 10px;
     font-size: 12px;
   }
-  .chiprow button {
-    font-size: 11.5px;
-    padding: 9px;
-  }
 }
 @media (max-width: 355px) {
   .sources a {
@@ -1085,8 +1147,15 @@ textarea {
   .sources strong {
     font-size: 15px;
   }
-  .chiprow button {
+  #link::placeholder {
+    font-size: 14px;
+  }
+  .preferences button {
     padding-inline: 6px;
+    text-wrap: balance;
+  }
+  #filterHeading {
+    font-size: 24px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

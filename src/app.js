@@ -162,14 +162,11 @@ function render(force) {
       String(filters.words === mode && filters.grade === mode),
     );
   }
-  $("filterSummary").hidden = neutral;
-  $("filterSummary").textContent =
-    limits.join("  ·  ") + (filters.flex ? "  ·  Includes close matches" : "");
-  $("custom").classList.toggle(
-    "active",
-    !neutral && filters.words !== filters.grade,
-  );
-  $("custom").title = $("range").textContent;
+  const custom = filters.words !== filters.grade;
+  $("custom").classList.toggle("active", custom);
+  $("custom").querySelector("span").textContent = custom
+    ? "Custom filters"
+    : "Customize";
   $("library").querySelector(".sort").hidden = !library.length;
   $("savedfilters").hidden = !library.length;
   $("listclear").hidden = neutral;
@@ -640,7 +637,6 @@ function displayPicks() {
   $("more").textContent = label;
   $("more").hidden = !ahead.length;
   $("back").hidden = round <= 0;
-  $("prompt").textContent = "Your recommendations";
   $("progress").textContent =
     "Set " +
     (round + 1) +
@@ -649,13 +645,6 @@ function displayPicks() {
     " of " +
     pool.length +
     " stories";
-  const extra = items.filter((i) => tier(i, filters) >= 2);
-  $("subprompt").textContent = extra.length
-    ? extra.length +
-      (extra.length === 1
-        ? " alternative outside your filters."
-        : " alternatives outside your filters.")
-    : "Selected for length, reading level and variety.";
   $("cards").replaceChildren();
   if (!items.length)
     $("cards").append(
@@ -744,8 +733,6 @@ async function recommend() {
   $("bottomnav").hidden = $("back").hidden = $("newscan").hidden = true;
   $("progress").textContent = "Checking four publishers…";
   $("reports").replaceChildren();
-  $("prompt").textContent = "Looking for stories";
-  $("subprompt").textContent = "Reading publisher feeds and listings…";
   const lists = await Promise.all(
     publishers.map(async (p) => ({ p, ...(await scan(p)) })),
   );

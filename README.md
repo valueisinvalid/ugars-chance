@@ -7,8 +7,8 @@ Ugar’s Chance, Aeon, The Conversation, Quanta Magazine ve The Marginalian yaz�
 Node.js 20 veya üstü, npm ve Python 3.9 veya üstü gerekir.
 
 ```sh
-git clone https://github.com/valueisinvalid/readmark.git
-cd readmark
+git clone https://github.com/valueisinvalid/ugars-chance.git
+cd ugars-chance
 npm ci
 npm start
 ```
@@ -20,7 +20,7 @@ Eski Readmark sürümünden geçiyorsan aynı tarayıcı ve adresle kayıtlı ya
 ## Yazı seçimi
 
 - **Choose a story** bölümündeki dört kart yayıncıları yeni sekmede açar. **Reading list** üzerinden kaydettiğin yazıları arayabilir ve sıralayabilirsin.
-- **Short & easy** kısa ve daha sade yazılara, **Long & complex** uzun ve daha zor yazılara öncelik verir. **Filters** ile sözcük sayısı ve seviye sınırlarını değiştirebilirsin.
+- **Short & easy** kısa ve daha sade yazılara, **Long & complex** uzun ve daha zor yazılara öncelik verir. **Customize** ile sözcük sayısı ve seviye sınırlarını değiştirebilirsin.
 - **See 7 recommendations** yayıncıların akış ve liste sayfalarını isteğin üzerine kontrol eder. **Another 7** aynı havuzdan daha önce gösterilmeyen yazıları getirir. Filtreleri değiştirmek veya kaynakları yenilemek yeni bir tur başlatır.
 - **PDF ↓** seçtiğin yazıyı listeden çıkmadan indirir. **Original ↗** yazıyı yayıncının sitesinde açar. Metni alınamayan arşiv kayıtlarında yalnızca özgün bağlantı gösterilir.
 - **Create PDF** kutusuna doğrudan bir yazı bağlantısı yapıştırabilirsin. Daha önce kaydettiğin bir yazının yerel kopyası varsa onu kullanır.

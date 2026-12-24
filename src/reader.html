@@ -51,11 +51,21 @@
 <div id="linkmessage" role="status" hidden></div>
 <section id="discover">
 <div class="discoverhead">
-<div><h2 id="prompt">Not sure what to choose?</h2><p id="subprompt">Get seven stories based on your reading preferences.</p></div>
-<button id="suggest" class="primary">See 7 recommendations</button>
+<h2 id="filterHeading">Story filters</h2>
+<button id="custom" aria-haspopup="dialog" aria-controls="options"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 104 0 2 2 0 10-4 0M13 17a2 2 0 104 0 2 2 0 10-4 0"/></svg><span>Customize</span></button>
 </div>
-<div class="chiprow"><button id="any" aria-pressed="true">All<span> stories</span></button><button id="brief">Short &amp; easy</button><button id="longer">Long &amp; complex</button><button id="custom" aria-label="Filters" title="Filters"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 104 0 2 2 0 10-4 0M13 17a2 2 0 104 0 2 2 0 10-4 0"/></svg>Filters</button></div>
-<p id="filterSummary" class="small" hidden></p>
+<div class="preferences" role="group" aria-labelledby="filterHeading">
+<button id="any" aria-pressed="true">
+<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 7h2c7 0 10 14 17 14h3m-4-4 4 4-4 4M3 21h2c3 0 5-3 6-4.5M17 10c2-2.5 3-3 5-3h3m-4-4 4 4-4 4"/></svg>
+All stories</button>
+<button id="brief" aria-pressed="false">
+<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 8h18M3 14h21M3 20h10"/></svg>
+Short &amp; easy</button>
+<button id="longer" aria-pressed="false">
+<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 4h22M3 9h19M3 14h22M3 19h22M3 24h13"/></svg>
+Long &amp; complex</button>
+</div>
+<button id="suggest" class="primary">See 7 recommendations</button>
 <section id="picks" hidden>
 <div class="row" id="picknav"><button class="text" id="back">← Previous</button><span id="progress" role="status"></span><button class="text" id="newscan">Refresh sources</button></div>
 <div id="cards"></div>
