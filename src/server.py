@@ -12,7 +12,13 @@ KEY = "TOKEN_HERE"
 if KEY.startswith("TOKEN_"):
     raise SystemExit("Run npm run build first and start the copy in dist/Readmark.")
 PAGE = Path(__file__).resolve().parent.parent / "Readmark.html"
-DOMAINS = ("aeon.co", "theconversation.com", "quantamagazine.org", "gatesnotes.com")
+DOMAINS = (
+    "aeon.co",
+    "theconversation.com",
+    "quantamagazine.org",
+    "themarginalian.org",
+    "gatesnotes.com",
+)
 CACHE, LOCK = OrderedDict(), threading.Lock()
 LIMIT = 6500000
 

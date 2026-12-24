@@ -3,7 +3,7 @@ chrome.action.onClicked.addListener(async (tab) => {
   let view = "";
   if (tab.url?.startsWith(chrome.runtime.getURL("reader.html"))) return;
   if (
-    /^https?:\/\/(www\.)?(aeon\.co|theconversation\.com|quantamagazine\.org|gatesnotes\.com)\//i.test(
+    /^https?:\/\/(www\.)?(aeon\.co|theconversation\.com|quantamagazine\.org|themarginalian\.org|gatesnotes\.com)\//i.test(
       tab.url || "",
     )
   ) {

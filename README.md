@@ -1,6 +1,6 @@
 # Readmark
 
-Readmark, Aeon, The Conversation, Quanta Magazine ve Gates Notes yazılarını seçmeyi, okumayı ve PDF veya düz metin olarak kaydetmeyi kolaylaştıran yerel bir uygulamadır.
+Readmark, Aeon, The Conversation, Quanta Magazine ve The Marginalian yazılarını seçmeyi, okumayı ve PDF veya düz metin olarak kaydetmeyi kolaylaştıran yerel bir uygulamadır.
 
 ## Başlangıç
 
@@ -36,12 +36,12 @@ Bu sayı yaklaşık ABD okul sınıfı düzeyidir. CEFR karşılığı yoktur. H
 
 `npm run build` komutundan sonra `chrome://extensions` sayfasında Developer mode ve Load unpacked seçeneklerini kullanarak `dist/Readmark` klasörünü seç. Eklenti ayrıca Python sunucusu çalıştırmadan da kullanılabilir.
 
-Gates Notes bazen tarayıcıda JavaScript çalışmasını gerektirir. Akış alınamadığında **Archived listing** etiketiyle önceki başlık ve ölçümler gösterilir. Site metni vermiyorsa doğrudan PDF oluşturulamaz. Yazıyı Chrome'da açıp sayfa yüklendikten sonra Readmark simgesine tıklayabilirsin.
+Önerilerdeki dördüncü yayıncı [The Marginalian](https://www.themarginalian.org/) kitap ve fikir yazıları yayımlar. Gates Notes yalnızca elle eklenen bağlantılar ve açık sekmeden yakalama için desteklenir. Akış alınamadığında **Archived listing** etiketiyle önceki başlık ve ölçümler gösterilir. Site metni vermiyorsa doğrudan PDF oluşturulamaz. Yazıyı Chrome'da açıp sayfa yüklendikten sonra Readmark simgesine tıklayabilirsin.
 
 ## Geliştirme
 
 - `npm test` filtreleri, dil puanını ve önerilerde tekrarları kontrol eder.
 - `npm run build` bağımsız HTML dosyasını, eklentiyi ve yerel yardımcıyı `dist/` altında oluşturur. Her derlemede yeni bir yerel anahtar üretilir. Derlemeden sonra çalışan sunucuyu yeniden başlat.
 - `src/scores.json` yalnızca herkese açık başlık, bağlantı, kaynak ve sayısal ölçümler içerir. Okuma listesi tarayıcıda saklanır. Makaleler ve indirilen PDF'ler Git'e eklenmez.
-- Yerel sunucu yalnızca 127.0.0.1 üzerinde çalışır ve dört yayıncının HTTPS adreslerini kabul eder. Önbellek bellekte tutulur.
+- Yerel sunucu yalnızca 127.0.0.1 üzerinde çalışır ve yalnızca öneri kaynaklarıyla Gates Notes’un HTTPS adreslerine bağlanır. Önbellek bellekte tutulur.
 - Derlenen bağımlılıkların lisansları `dist/Readmark/LICENSES.txt` dosyasındadır.

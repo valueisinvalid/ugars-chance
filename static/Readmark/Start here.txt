@@ -29,12 +29,10 @@ için önce düzenlemelerini indir, sonra kaydı silip bağlantıyı tekrar aç.
 
 KAYNAKLAR VE TAHMİNLER
 
-Aeon, The Conversation ve Quanta Magazine için yayıncı akışları kullanılır.
-Gates Notes ana sayfası yalnızca JavaScript ile açılıyorsa Archived listing
-etiketli eski kayıtlar gösterilir. Bunlar başlık, kaynak bağlantısı ve önceki
-ölçümlerdir. Tam metin içermezler. Original düğmesi kaynağı açar. Gates Notes
-için Chrome eklentisini sayfa yüklendikten sonra kullanabilirsin. Site erişim
-vermezse bu yazının metni alınamaz.
+Öneriler Aeon, The Conversation, Quanta Magazine ve The Marginalian
+akışlarından gelir. Gates Notes önerilere dahil edilmez. Önceden kaydedilen
+yazılar korunur. Elle eklediğin Gates Notes bağlantıları için site erişimi
+gerekebilir. Akışa erişilemezse Archived listing etiketi önceki ölçümü belirtir.
 
 Bir akış metin de içeriyorsa, Readmark kelime sayısı ve İngilizce okuma
 seviyesini o metinden cihazında hesaplar. Tek tek makale sayfaları taranmaz.
@@ -55,7 +53,7 @@ CHROME EKLENTİSİ • İSTEĞE BAĞLI
 chrome://extensions adresinde Developer mode seçeneğini aç. Load unpacked
 ile Readmark klasörünü seç. Eklenti zaten yüklüyse yenile simgesine bas.
 Eklentiyi araç çubuğuna sabitle. Açık bir yazıda simgeye basarak metni al.
-Eklenti yalnızca dört yayıncıya erişim ister ve yerel sunucuya ihtiyaç
+Eklenti öneri kaynaklarına ve Gates Notes’a erişim ister ve yerel sunucuya ihtiyaç
 duymaz. Gates Notes bağlantısının yüklenmesi için geçici sekme açabilir.
 
 Kitaplıklar tarayıcı ve açılış yöntemine göre ayrıdır. Önemli yazılarını

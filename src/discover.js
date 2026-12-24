@@ -1,33 +1,13 @@
 const key = __READMARK_LOCAL_KEY__;
 import { analyze } from "./metrics.js";
-import { extract } from "./extract.js";
+import { extract, marginalianText } from "./extract.js";
 import backup from "./scores.json";
-export const publishers = [
-  {
-    name: "Aeon",
-    home: "https://aeon.co/",
-    article: /^\/(essays|ideas)\/[^/]+\/?$/,
-  },
-  {
-    name: "The Conversation",
-    home: "https://theconversation.com/global",
-    article: /^\/[\w-]+-\d{4,}\/?$/,
-  },
-  {
-    name: "Quanta Magazine",
-    home: "https://www.quantamagazine.org/",
-    article: /^\/[\w-]+-\d{8}\/?$/,
-  },
-  {
-    name: "Gates Notes",
-    home: "https://www.gatesnotes.com/home",
-    article: /\/reader\/[^/]+\/?$/i,
-  },
-];
+import { sources } from "./publishers.js";
+export { publishers } from "./publishers.js";
 const base = location.protocol === "file:" ? "http://127.0.0.1:48321" : "";
 const extension = location.protocol === "chrome-extension:";
 const host = (url) => new URL(url).hostname.replace(/^www\./, "");
-const sourceOf = (url) => publishers.find((p) => host(p.home) === host(url));
+const sourceOf = (url) => sources.find((p) => host(p.home) === host(url));
 export function cleanUrl(input, baseUrl) {
   const value = input.trim();
   const u = new URL(
@@ -41,7 +21,7 @@ export function cleanUrl(input, baseUrl) {
     u.port ||
     !sourceOf(u.href)
   )
-    throw Error("Use an article link from one of the four publishers.");
+    throw Error("Use an article link from a supported publisher.");
   u.protocol = "https:";
   u.hash = "";
   for (const k of [...u.searchParams.keys()])
@@ -110,7 +90,7 @@ export async function getArticle(input) {
     url = cleanUrl(input);
   } catch {
     throw Error(
-      "Paste an article URL from Aeon, The Conversation, Quanta Magazine or Gates Notes.",
+      "Paste an article URL from Aeon, The Conversation, Quanta Magazine, The Marginalian or Gates Notes.",
     );
   }
   const src = sourceOf(url);
@@ -122,7 +102,7 @@ export async function getArticle(input) {
     throw Error(
       "That is a section or homepage. Paste a specific article link.",
     );
-  if (src.name !== "Gates Notes" && !src.article.test(new URL(url).pathname))
+  if (src.article && !src.article.test(new URL(url).pathname))
     throw Error("Please use a direct article link, not a category or listing.");
   const answer = await request(url);
   const doc = inert(answer.html);
@@ -186,12 +166,6 @@ function lookup(url) {
       sourceOf(x.url) === sourceOf(url) && canonical(x.url) === canonical(url),
   );
 }
-const feeds = [
-  "https://aeon.co/feed.rss",
-  "https://theconversation.com/global/articles.atom",
-  "https://www.quantamagazine.org/feed/",
-  "https://www.gatesnotes.com/home",
-];
 const text = (node) => (node?.textContent || "").replace(/\s+/g, " ").trim();
 function listFeed(xml, src) {
   const doc = new DOMParser().parseFromString(xml, "application/xml");
@@ -209,6 +183,18 @@ function listFeed(xml, src) {
       const saved = lookup(url);
       let metrics = saved?.metrics;
       let method = metrics ? "Previous count" : "";
+      if (src.name === "The Marginalian") {
+        const html = item.getElementsByTagNameNS(
+          "http://purl.org/rss/1.0/modules/content/",
+          "encoded",
+        )[0]?.textContent;
+        if (html) {
+          const prose = marginalianText(inert(html).body);
+          if (prose.length < 300) continue;
+          metrics = analyze(prose, true);
+          method = "Feed estimate";
+        }
+      }
       if (src.name === "The Conversation") {
         const html = item.querySelector("content")?.textContent || "";
         if (/<iframe/i.test(html) && /podcast|episode/i.test(html)) continue;
@@ -233,41 +219,13 @@ function listFeed(xml, src) {
   }
   return entries;
 }
-function gatesList(html, src) {
-  const result = [];
-  for (const node of inert(html).querySelectorAll('a[href*="/reader/"]')) {
-    try {
-      const url = cleanUrl(node.getAttribute("href"), src.home);
-      if (sourceOf(url) !== src || !src.article.test(new URL(url).pathname))
-        continue;
-      const saved = lookup(url);
-      const title =
-        saved?.title ||
-        text(node.querySelector("h2,h3")) ||
-        text(node).slice(0, 140);
-      if (title)
-        result.push({
-          url,
-          title,
-          source: src.name,
-          metrics: saved?.metrics,
-          method: "Previous count",
-        });
-    } catch {}
-  }
-  return result;
-}
 export async function scan(src) {
   let reason;
   try {
-    const response = await request(feeds[publishers.indexOf(src)]);
-    const entries =
-      src.name === "Gates Notes"
-        ? gatesList(response.html, src)
-        : listFeed(response.html, src);
+    const response = await request(src.feed);
+    const entries = listFeed(response.html, src);
     if (entries.length) return { entries, status: entries.length + " titles" };
-    reason =
-      src.name === "Gates Notes" ? "JavaScript required" : "No usable entries";
+    reason = "No usable entries";
   } catch (e) {
     reason = e.message;
   }

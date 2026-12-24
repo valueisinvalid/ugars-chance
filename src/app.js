@@ -434,7 +434,7 @@ for (const k of Object.keys(presets)) {
 }
 async function start() {
   $("how").textContent =
-    "Choose See 7 recommendations to check the publishers. Another 7 uses unseen stories from this set of sources. Changing the filters starts a new set. Choose PDF ↓ to download directly or Original ↗ to visit the publisher. Some archived listings only have an original link. Or paste a direct article link under Choose a story and select Create PDF. For live requests, run Start Readmark.command or use the Chrome extension. Some sites require opening the article in Chrome and clicking Readmark.";
+    "Choose See 7 recommendations to check the publishers. Another 7 uses unseen stories from this set of sources. Changing the filters starts a new set. Choose PDF ↓ to download directly or Original ↗ to visit the publisher. Or paste a direct article link under Choose a story and select Create PDF. For live requests, run Start Readmark.command or use the Chrome extension. Some sites require opening the article in Chrome and clicking Readmark.";
   let data = {};
   try {
     data = await store.get(null);
@@ -566,7 +566,7 @@ async function loadLink(input, convert) {
     const gates = url && new URL(url).hostname.endsWith("gatesnotes.com");
     let msg = url
       ? e.message
-      : "Use an article link from Aeon, The Conversation, Quanta Magazine or Gates Notes.";
+      : "Use an article link from Aeon, The Conversation, Quanta Magazine, The Marginalian or Gates Notes.";
     if (gates && !msg.includes("Start Readmark"))
       msg =
         "Gates Notes did not return readable text. Open it in Chrome and click the Readmark extension when the story loads.";
@@ -640,16 +640,7 @@ function displayPicks() {
     const pos = el("span", String(i + 1).padStart(2, "0"));
     pos.className = "position";
     const copy = el("div", "");
-    const gated =
-      a.snapshot &&
-      a.source === "Gates Notes" &&
-      !library.some((story) => story.url === a.url);
-    const line = [
-      a.source,
-      a.category,
-      a.snapshot ? "Archived listing" : "",
-      gated ? "Original only" : "",
-    ]
+    const line = [a.source, a.category, a.snapshot ? "Archived listing" : ""]
       .filter(Boolean)
       .join("  ·  ");
     const heading = el("h3", ""),
@@ -704,7 +695,7 @@ function displayPicks() {
       }
     };
     actions.append(original);
-    if (!gated) actions.append(pdf);
+    actions.append(pdf);
     card.append(pos, copy, actions);
     $("cards").append(card);
   }

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Readmark",
   "description": "Get article recommendations by length and reading level, or turn a publisher link into a PDF.",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "permissions": [
     "activeTab",
     "scripting",
@@ -28,6 +28,8 @@
     "https://quantamagazine.org/*",
     "https://www.quantamagazine.org/*",
     "https://gatesnotes.com/*",
-    "https://www.gatesnotes.com/*"
+    "https://www.gatesnotes.com/*",
+    "https://themarginalian.org/*",
+    "https://www.themarginalian.org/*"
   ]
 }

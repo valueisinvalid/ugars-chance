@@ -15,6 +15,7 @@ const domains = {
     "Quanta Magazine",
     "#postBody .post__content.wysiwyg, #postBody .post__content__section, #postBody .post__content",
   ],
+  "themarginalian.org": ["The Marginalian", ".post_content .entry_content"],
   "gatesnotes.com": [
     "Gates Notes",
     "[itemprop='articleBody'], .article-body, .article-content, .articleBody, #articleBody, .post-content, .article-text",
@@ -63,10 +64,34 @@ function paragraphs(roots) {
   }
   return result.join("\n\n");
 }
+// The RSS edition appends support and signup sections after the article.
+export function marginalianText(root) {
+  const end = [...root.querySelectorAll("h3")].find((h) =>
+    /^(?:donating\s*=\s*loving|newsletter)$/i.test(clean(h.textContent)),
+  );
+  if (end) {
+    for (let el = end; el && el !== root; el = el.parentElement) {
+      while (el.nextSibling) el.nextSibling.remove();
+    }
+    end.remove();
+  }
+  root
+    .querySelectorAll(
+      "figure,figcaption,aside,.wp-caption,footer,form,script,style,iframe,.flipboard-keep",
+    )
+    .forEach((el) => el.remove());
+  root.querySelectorAll("br").forEach((el) => el.replaceWith(" "));
+  return paragraphs([root]);
+}
 export function extract(document, address) {
   const url = new URL(address);
   const site = domains[url.hostname.replace(/^www\./, "")];
   if (!site || !/^https?:$/.test(url.protocol)) return null;
+  if (
+    site[0] === "The Marginalian" &&
+    !document.querySelector("body.single-post,.post_content h1.entry-title")
+  )
+    return null;
   if (
     /^\/(?:global|essays|books|videos|articles|home|latest)?\/?$/.test(
       url.pathname,
@@ -91,7 +116,15 @@ export function extract(document, address) {
         ),
     );
   let title =
-    headline[0] || data.headline || meta("og:title") || document.title;
+    (site[0] === "The Marginalian" &&
+      (clean(
+        document.querySelector(".post_content h1.entry-title")?.textContent,
+      ) ||
+        meta("og:title"))) ||
+    headline[0] ||
+    data.headline ||
+    meta("og:title") ||
+    document.title;
   let author =
     [data.author]
       .flat()
@@ -142,7 +175,10 @@ export function extract(document, address) {
         roots.find((r) => r.querySelectorAll("p").length > 2) || roots[0],
       ];
   }
-  let text = paragraphs(roots);
+  let text =
+    site[0] === "The Marginalian" && roots.length
+      ? marginalianText(roots[0])
+      : paragraphs(roots);
   let fallback = false;
   if (text.length < 240) {
     fallback = true;
