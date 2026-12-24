@@ -748,7 +748,7 @@ textarea {
   font-size: 13px;
   color: var(--muted);
 }
-.pick .read {
+.pick .original {
   margin-left: auto;
   flex-shrink: 0;
   align-self: center;
@@ -804,7 +804,7 @@ button:disabled {
   .pick h3 {
     font-size: 19px;
   }
-  .pick .read {
+  .pick .original {
     padding: 8px;
   }
   .bar {
@@ -848,7 +848,7 @@ button:disabled {
     flex-direction: column;
     align-items: stretch;
   }
-  .pick-actions .read {
+  .pick-actions .original {
     width: 100%;
   }
   .pick-actions button {
@@ -866,8 +866,34 @@ button:disabled {
     margin: 6px 0;
     align-items: center;
   }
-  .pick-actions .read {
+  .pick-actions .original {
     width: auto;
     margin: 0;
+  }
+}
+
+.pick a.original {
+  display: inline-block;
+  padding: 9px 12px;
+  font:
+    550 14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  border: 1px solid #cdd5cc;
+  border-radius: 8px;
+  color: var(--ink);
+  white-space: nowrap;
+  text-align: center;
+}
+.pick a.original:hover {
+  background: var(--light);
+  text-decoration: none;
+}
+@media (max-width: 1050px) {
+  .pick a.original {
+    padding: 8px;
+    font-size: 13px;
   }
 }

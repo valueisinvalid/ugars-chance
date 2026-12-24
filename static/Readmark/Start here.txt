@@ -15,8 +15,8 @@ bir arada tut. Sunucuyu kapatmak için Terminal’de Control-C kullan.
    kullan. Previous ile önceki listeye dönebilirsin. Elde kalan seçenek
    sayısı yediden azsa kalanları gösterir.
 3. Önerideki PDF ↓ düğmesiyle listeden çıkmadan PDF indirebilirsin.
-   Bir yazıdaki Read düğmesine basınca yazı sayfası alınır ve metin
-   kitaplığa kaydedilir. Başlığa tıklarsan özgün sayfa açılır.
+   Original ↗ düğmesi veya başlık yazıyı yayıncıda açar. PDF indirilen
+   yazıların metni kitaplığa kaydedilir.
 4. Download PDF, Download .txt veya Copy text ile kopyanı al. Eksik ya
    da fazla paragraf görürsen Edit ile düzenle.
 

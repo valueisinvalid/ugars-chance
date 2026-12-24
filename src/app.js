@@ -434,7 +434,7 @@ for (const k of Object.keys(presets)) {
 }
 async function start() {
   $("how").textContent =
-    "Choose See 7 recommendations to check the publishers. Another 7 uses unseen stories from this set of sources. Changing the filters starts a new set. Select PDF ↓ beside a recommendation to download it directly, or Read to open and edit it first. Or paste a direct article link under Choose a story and select Create PDF. For live requests, run Start Readmark.command or use the Chrome extension. Some sites require opening the article in Chrome and clicking Readmark.";
+    "Choose See 7 recommendations to check the publishers. Another 7 uses unseen stories from this set of sources. Changing the filters starts a new set. Choose PDF ↓ to download directly or Original ↗ to visit the publisher. Some archived listings only have an original link. Or paste a direct article link under Choose a story and select Create PDF. For live requests, run Start Readmark.command or use the Chrome extension. Some sites require opening the article in Chrome and clicking Readmark.";
   let data = {};
   try {
     data = await store.get(null);
@@ -640,12 +640,15 @@ function displayPicks() {
     const pos = el("span", String(i + 1).padStart(2, "0"));
     pos.className = "position";
     const copy = el("div", "");
-    const gated = a.snapshot && a.source === "Gates Notes" && !ext && !a.read;
+    const gated =
+      a.snapshot &&
+      a.source === "Gates Notes" &&
+      !library.some((story) => story.url === a.url);
     const line = [
       a.source,
       a.category,
       a.snapshot ? "Archived listing" : "",
-      gated ? "Open in Chrome to capture" : "",
+      gated ? "Original only" : "",
     ]
       .filter(Boolean)
       .join("  ·  ");
@@ -675,30 +678,12 @@ function displayPicks() {
         el("em", grade === 1 ? "  ·  Close match" : "  ·  Outside filters"),
       );
     copy.append(el("small", line), heading, sub);
-    const b = el("button", a.read ? "Reopen" : "Read");
-    b.className = "read";
-    b.onclick = async () => {
-      if (busy) return;
-      b.disabled = true;
-      b.textContent = "Loading…";
-      try {
-        await loadLink(a.url, false);
-      } finally {
-        b.disabled = false;
-        b.textContent = a.read ? "Reopen" : "Read";
-      }
-    };
-    if (gated) {
-      b.textContent = "Original ↗";
-      b.title =
-        "This publisher needs JavaScript. Use the Readmark extension on the open article for PDF capture.";
-      b.onclick = () => {
-        window.open(a.url, "_blank", "noopener,noreferrer");
-        feedback(
-          "For Gates Notes, click the Readmark extension on the opened article to extract it and download a PDF.",
-        );
-      };
-    }
+    const original = el("a", "Original ↗");
+    original.className = "original";
+    original.href = a.url;
+    original.target = "_blank";
+    original.rel = "noopener noreferrer";
+    original.setAttribute("aria-label", "Original · " + a.title);
     const actions = el("div", "");
     actions.className = "pick-actions";
     const pdf = el("button", "PDF ↓");
@@ -718,7 +703,8 @@ function displayPicks() {
         pdf.textContent = "PDF ↓";
       }
     };
-    actions.append(b, pdf);
+    actions.append(original);
+    if (!gated) actions.append(pdf);
     card.append(pos, copy, actions);
     $("cards").append(card);
   }

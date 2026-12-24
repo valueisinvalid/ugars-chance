@@ -18,7 +18,7 @@ Tarayıcıda [Readmark](http://127.0.0.1:48321/) açılır. Sunucuyu kapatmak i�
 ## Yazı seçimi
 
 - **See 7 recommendations** yayıncıların akış ve liste sayfalarını isteğin üzerine kontrol eder. **Another 7** aynı havuzdan daha önce gösterilmeyen yazıları getirir. Filtreleri değiştirmek veya kaynakları yenilemek yeni bir tur başlatır.
-- **PDF ↓** seçtiğin yazıyı listeden çıkmadan indirir. **Read** ile metni önce gözden geçirebilir, düzenleyebilir ve TXT olarak da kaydedebilirsin.
+- **PDF ↓** seçtiğin yazıyı listeden çıkmadan indirir. **Original ↗** yazıyı yayıncının sitesinde açar. Metni alınamayan arşiv kayıtlarında yalnızca özgün bağlantı gösterilir.
 - **Create PDF** kutusuna doğrudan bir yazı bağlantısı yapıştırabilirsin. Daha önce kaydettiğin bir yazının yerel kopyası varsa onu kullanır.
 - **Include close matches** kelime sayısında %15 ve dil seviyesinde bir sınıf esneklik tanır. Yedi eşleşme yoksa sınırın dışındaki alternatifler ayrıca işaretlenir. Kesin filtre istiyorsan bu seçeneği kapat.
 
