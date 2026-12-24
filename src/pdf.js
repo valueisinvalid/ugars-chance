@@ -24,16 +24,16 @@ export function exportPDF(item, filename, print = () => window.print()) {
       .normalize("NFC")
       .replace(/[\u00ad\u200b]/g, "")
       .replace(/\t/g, "    ");
-  const ink = "#193c34",
-    muted = "#50675f",
-    accent = "#a74426";
+  const ink = "#1c1c19",
+    muted = "#66655f",
+    accent = "#563d80";
   const definition = {
     pageSize: "A4",
     pageMargins: [60, 63, 60, 65],
     info: {
       title: clean(title),
       author: clean(author || source),
-      creator: "Readmark",
+      creator: "Ugar’s Chance",
     },
     defaultStyle: {
       font: "Roboto",
@@ -45,7 +45,7 @@ export function exportPDF(item, filename, print = () => window.print()) {
       margin: [60, 27, 60, 0],
       columns: [
         {
-          text: "READMARK",
+          text: "UGAR’S CHANCE",
           bold: true,
           characterSpacing: 1.5,
           color: ink,
@@ -71,7 +71,7 @@ export function exportPDF(item, filename, print = () => window.print()) {
               x2: 475,
               y2: 0,
               lineWidth: 0.6,
-              lineColor: "#bdcfc5",
+              lineColor: "#d7d6cf",
             },
           ],
         },

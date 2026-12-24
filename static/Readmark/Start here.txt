@@ -1,8 +1,8 @@
-READMARK • HIZLI BAŞLANGIÇ
+UGAR’S CHANCE • HIZLI BAŞLANGIÇ
 
-Start Readmark.command dosyasına çift tıkla. Uygulama bu Mac’te çalışır.
+Start Ugar's Chance.command dosyasına çift tıkla. Uygulama bu Mac’te çalışır.
 Terminal penceresini açık bırak. Yeniden açmak için aynı dosyaya çift tıkla.
-Readmark klasörünü, Readmark.html ve Start Readmark.command dosyalarını
+Readmark klasörünü, Ugar's Chance.html ve Start Ugar's Chance.command dosyalarını
 bir arada tut. Sunucuyu kapatmak için Terminal’de Control-C kullan.
 
 ÖNERİ AL
@@ -34,7 +34,7 @@ akışlarından gelir. Gates Notes önerilere dahil edilmez. Önceden kaydedilen
 yazılar korunur. Elle eklediğin Gates Notes bağlantıları için site erişimi
 gerekebilir. Akışa erişilemezse Archived listing etiketi önceki ölçümü belirtir.
 
-Bir akış metin de içeriyorsa, Readmark kelime sayısı ve İngilizce okuma
+Bir akış metin de içeriyorsa, Ugar’s Chance kelime sayısı ve İngilizce okuma
 seviyesini o metinden cihazında hesaplar. Tek tek makale sayfaları taranmaz.
 Yeterli metin veya önceki ölçüm yoksa sayı uydurulmaz. Bu yazılar filtreli
 önerilerde alt sıraya alınır. Seçiminden sonra gerçek metin yeniden sayılır.

@@ -3,25 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Readmark · Reading library</title>
+<title>Ugar’s Chance · Reading library</title>
 <link rel="icon" href="icon32.png">
 <link rel="stylesheet" href="reader.css">
 </head>
 <body>
 <header><div class="wrap bar">
-<div class="logo"><img width="36" height="36" src="icon128.png" alt="">Readmark</div>
+<button class="logo" id="home" aria-label="Ugar’s Chance home"><img width="40" height="40" src="icon128.png" alt="">Ugar’s Chance</button>
 <div class="spacer"></div>
-<button class="quiet" id="choose">Choose a story</button>
-<button class="quiet" id="help">How it works</button>
-<button id="add" class="primary"><span aria-hidden="true">＋</span> Add text</button>
+<button class="quiet" id="choose" aria-label="Choose a story">← Discover</button>
+<button class="quiet" id="saved" aria-label="Reading list"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4a1 1 0 011-1h10a1 1 0 011 1v17l-6-4-6 4z"/></svg><span>Reading list</span><b id="count">0</b></button>
+<button class="quiet" id="help" aria-label="How it works" title="How it works"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 11-20 0 10 10 0 0120 0M9 9a3 3 0 115 2.3Q12 12.5 12 14M12 17h.01"/></svg></button>
+<button id="add" class="primary" aria-label="Add text" title="Add text"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Add text</button>
 </div></header>
 <div id="alert" class="wrap" hidden role="alert"></div>
-<div class="wrap layout">
-<aside>
-<div class="row"><h2>Reading list</h2><span id="count"></span></div>
-<input id="search" type="search" placeholder="Search saved articles" aria-label="Search library">
-<div class="row"><h3>Filters</h3><button id="reset" class="text">Reset</button></div>
-<div class="presets"><button id="easy">Short &amp; easy</button><button id="hard">Long &amp; harder</button></div>
+<dialog id="library" aria-labelledby="listtitle">
+<div class="row"><h2 id="listtitle">Reading list</h2><button class="quiet close" type="button" aria-label="Close">✕</button></div>
+<input id="search" type="search" placeholder="Search saved articles" aria-label="Search saved articles">
+<div class="row" id="savedfilters"><button class="text" id="listfilter">Filters</button><button class="text" id="listclear">Clear filters</button></div>
+<div class="sort row"><span id="matching" aria-live="polite"></span><select aria-label="Sort by" id="sort"><option value="new">Newest first</option><option value="words">Shortest first</option><option value="grade">Easiest first</option><option value="long">Longest first</option><option value="tough">Hardest first</option></select></div>
+<div id="list"></div>
+<div id="alternative"><button id="sample" class="text">Try a sample article ↗</button></div>
+</dialog>
+<dialog id="options" aria-labelledby="filterTitle"><div class="row"><h2 id="filterTitle">Reading preferences</h2><button class="quiet close" type="button" aria-label="Close">✕</button></div>
+
+<div class="presets"><button id="easy">Short &amp; easy</button><button id="hard">Long &amp; complex</button></div>
 <div class="filter">
 <label for="words">Word count</label>
 <div><select id="words" aria-label="Word count comparison"><option value="any">Any length</option><option value="low">At most</option><option value="high">Over</option></select><input id="wordsLimit" type="number" aria-label="Word count threshold" min="1" max="99999" value="900" step="1"></div>
@@ -30,23 +36,26 @@
 </div>
 <label class="loose"><input type="checkbox" id="flex" checked> Include close matches</label>
 <div class="small" id="range" aria-live="polite"></div>
-<div class="sort row"><span id="matching" aria-live="polite"></span><select aria-label="Sort by" id="sort"><option value="new">Newest first</option><option value="words">Shortest first</option><option value="grade">Easiest first</option><option value="long">Longest first</option><option value="tough">Hardest first</option></select></div>
-<div id="list"></div>
-</aside>
+
+<p class="small">Lower grades usually mean simpler English. Grades are estimated from sentence length and syllables per word.</p>
+<div class="row"><button id="reset" class="text">Reset filters</button><button class="primary close">Done</button></div>
+</dialog>
+<div class="wrap layout">
 <main>
 <section id="desk">
-<div class="eyebrow">Your reading desk</div>
-<h1>Choose a story.</h1>
+<h1>Choose a <em>story.</em></h1>
 <nav class="sources" aria-label="Publishers"></nav>
 <form id="linkform">
-<label for="link">Have an article in mind?</label>
-<div class="linkrow"><input id="link" type="text" inputmode="url" required placeholder="Paste an article link" maxlength="2200" autocomplete="off"><button class="primary" id="convert">Create PDF ↓</button></div>
+<div class="linkrow"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.1 0l3-3a5 5 0 00-7.1-7.1L11.3 4.6M14 11a5 5 0 00-7.1 0l-3 3a5 5 0 007.1 7.1l1.7-1.7"/></svg><input id="link" type="text" inputmode="url" aria-label="Paste an article link" required placeholder="Paste an article link" maxlength="2200" autocomplete="off"><button class="primary" id="convert">Create PDF<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button></div>
 </form>
 <div id="linkmessage" role="status" hidden></div>
+<section id="discover">
 <div class="discoverhead">
-<div><h2 id="prompt">Not sure what to choose?</h2><p id="subprompt">Set your filters or explore a mix of lengths.</p></div>
-<button id="suggest">See 7 recommendations</button>
+<div><h2 id="prompt">Not sure what to choose?</h2><p id="subprompt">Get seven stories based on your reading preferences.</p></div>
+<button id="suggest" class="primary">See 7 recommendations</button>
 </div>
+<div class="chiprow"><button id="any" aria-pressed="true">All<span> stories</span></button><button id="brief">Short &amp; easy</button><button id="longer">Long &amp; complex</button><button id="custom" aria-label="Filters" title="Filters"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 104 0 2 2 0 10-4 0M13 17a2 2 0 104 0 2 2 0 10-4 0"/></svg>Filters</button></div>
+<p id="filterSummary" class="small" hidden></p>
 <section id="picks" hidden>
 <div class="row" id="picknav"><button class="text" id="back">← Previous</button><span id="progress" role="status"></span><button class="text" id="newscan">Refresh sources</button></div>
 <div id="cards"></div>
@@ -56,7 +65,7 @@
 <p>Word counts and English reading grades come from the publisher’s feed or a previous count. Archived entries use a saved title, link and scores. An article page is fetched only when selected. Unscored stories have no estimated grade. If close matches are enabled, any remaining places can include clearly labeled alternatives outside your targets.</p>
 </details>
 </section>
-<div id="alternative" class="row"><button id="sample" class="text">Try a sample</button></div>
+</section>
 </section>
 <section id="reader" hidden>
 <div id="excluded" hidden></div>
@@ -90,7 +99,7 @@
 <dialog id="guide">
 <div class="row"><h2>How it works</h2><button class="quiet close" aria-label="Close">✕</button></div>
 <h3>Choose one article</h3><p id="how"></p>
-<h3>Filter recommendations and saved stories</h3><p>Start with 900 words and grade 9. “Short &amp; easy” looks below both targets. “Long &amp; harder” looks above both. Include close matches allows 15% extra room on word count and one grade on difficulty. If fewer than seven fit, remaining suggestions are marked outside filters. Switch off close matches for exact cutoffs. Change either number or set one rule to “Any” to use just the other. Reset clears filters and search.</p>
+<h3>Filter recommendations and saved stories</h3><p>Start with 900 words and grade 9. “Short &amp; easy” looks below both targets. “Long &amp; complex” looks above both. Include close matches allows 15% extra room on word count and one grade on difficulty. If fewer than seven fit, remaining suggestions are marked outside filters. Switch off close matches for exact cutoffs. Change either number or set one rule to “Any” to use just the other. Changing the filters also updates which saved stories you see.</p>
 <h3>Read the estimates</h3><p>Word count covers the extracted text, including any section headings. It may differ from a publisher’s count. The Flesch–Kincaid grade estimates a US school reading level from sentence length and syllables per word. Lower grades usually mean simpler prose. This is for English, and it can miss technical vocabulary or unfamiliar ideas. Short samples are less reliable. Reading time assumes 200 words per minute.</p>
 <h3>Keep a copy</h3><p>Copy text gives you just the body. PDF and text downloads include the title, available credit and source link. Entries stay in this browser. Clearing its data or removing the extension can erase them. Save important articles as files.</p>
 </dialog>

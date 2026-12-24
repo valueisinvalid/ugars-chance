@@ -1,4 +1,4 @@
-"""Readmark's optional loopback-only fetcher. No third-party dependencies."""
+"""Ugar’s Chance, an optional loopback-only fetcher. No third-party dependencies."""
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -11,7 +11,7 @@ ORIGIN = f"http://{HOST}:{PORT}"
 KEY = "TOKEN_HERE"
 if KEY.startswith("TOKEN_"):
     raise SystemExit("Run npm run build first and start the copy in dist/Readmark.")
-PAGE = Path(__file__).resolve().parent.parent / "Readmark.html"
+PAGE = Path(__file__).resolve().parent.parent / "Ugar's Chance.html"
 DOMAINS = (
     "aeon.co",
     "theconversation.com",
@@ -54,7 +54,7 @@ def fetch(url):
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "Readmark/2.0 (personal reading library)",
+            "User-Agent": "UgarsChance/3.0 (personal reading library)",
             "Accept": "text/html,application/xhtml+xml,application/rss+xml,application/xml",
         },
     )
@@ -98,7 +98,7 @@ class Handler(BaseHTTPRequestHandler):
         if html:
             self.send_header(
                 "Content-Security-Policy",
-                "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+                "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; font-src data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
             )
         if self.headers.get("Origin") == "null" and self.path == "/fetch":
             self.send_header("Access-Control-Allow-Origin", "null")
@@ -124,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path in ("/", "/index.html"):
             return self.reply(200, PAGE.read_bytes(), True)
         if self.path == "/status":
-            return self.reply(200, {"app": "Readmark 2"})
+            return self.reply(200, {"app": "Ugar's Chance 3"})
         self.reply(404, {})
 
     def do_POST(self):
@@ -154,13 +154,13 @@ if __name__ == "__main__":
         server = ThreadingHTTPServer((HOST, PORT), Handler)
     except OSError:
         with urllib.request.urlopen(ORIGIN + "/status", timeout=2) as r:
-            if json.load(r).get("app") != "Readmark 2":
+            if json.load(r).get("app") != "Ugar's Chance 3":
                 raise
         if "--open" in sys.argv:
             webbrowser.open(ORIGIN + "/")
         sys.exit(0)
     print(
-        "Readmark is running at "
+        "Ugar’s Chance is running at "
         + ORIGIN
         + "/\nLeave this window open while reading. Press Control-C to stop.",
         flush=True,

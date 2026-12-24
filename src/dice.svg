@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<g transform="rotate(-13 32 32)"><rect x="6" y="6" width="52" height="52" rx="13" fill="#1c1c19"/>
+<g fill="#faf9f5"><circle cx="19" cy="19" r="4.7"/><circle cx="45" cy="19" r="4.7"/><circle cx="19" cy="45" r="4.7"/><circle cx="45" cy="45" r="4.7"/></g>
+<path fill="#ffb6c9" d="M32 19Q33 31 45 32Q33 33 32 45Q31 33 19 32Q31 31 32 19Z"/></g></svg>

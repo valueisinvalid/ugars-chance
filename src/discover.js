@@ -48,7 +48,7 @@ async function request(url) {
     throw Error(
       extension
         ? "Could not reach publisher"
-        : "Start Readmark.command on your Mac, then try again.",
+        : "Start Ugar's Chance.command on your Mac, then try again.",
     );
   }
   if (!r.ok) {

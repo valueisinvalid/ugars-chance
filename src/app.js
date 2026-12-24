@@ -1,3 +1,4 @@
+import { publisherMark } from "./marks.js";
 import {
   getArticle,
   cleanUrl,
@@ -91,7 +92,6 @@ function update() {
   rerank();
 }
 function reset() {
-  $("search").value = "";
   filters = { ...presets };
   sync();
   update();
@@ -140,9 +140,9 @@ function render(force) {
   hits.sort(sorts[filters.sort]);
   const chosen =
     library.find((a) => a.id === force) ||
-    hits.find((a) => a.id === selected?.id) ||
+    library.find((a) => a.id === selected?.id) ||
     hits[0];
-  const outside = chosen && !hits.includes(chosen);
+  const outside = chosen && !matches(score(chosen), filters);
   $("excluded").hidden = !outside;
   $("excluded").textContent = outside
     ? "This article falls outside your filters. You can still read or download it."
@@ -150,8 +150,31 @@ function render(force) {
   if (!chosen) desk = true;
   $("desk").hidden = !desk;
   $("choose").hidden = desk;
-  if (!chosen) document.title = "Readmark · Reading library";
-  $("count").textContent = library.length + " saved";
+  $("count").textContent = library.length;
+  const neutral = filters.words === "any" && filters.grade === "any";
+  for (const [id, mode] of [
+    ["any", "any"],
+    ["brief", "low"],
+    ["longer", "high"],
+  ]) {
+    $(id).setAttribute(
+      "aria-pressed",
+      String(filters.words === mode && filters.grade === mode),
+    );
+  }
+  $("filterSummary").hidden = neutral;
+  $("filterSummary").textContent =
+    limits.join("  ·  ") + (filters.flex ? "  ·  Includes close matches" : "");
+  $("custom").classList.toggle(
+    "active",
+    !neutral && filters.words !== filters.grade,
+  );
+  $("custom").title = $("range").textContent;
+  $("library").querySelector(".sort").hidden = !library.length;
+  $("savedfilters").hidden = !library.length;
+  $("listclear").hidden = neutral;
+  $("listfilter").textContent = neutral ? "Filters" : limits.join(" · ");
+  $("alternative").hidden = library.length > 0;
   $("matching").textContent =
     hits.length + " saved " + (hits.length === 1 ? "match" : "matches");
   for (const [button, value] of [
@@ -168,8 +191,8 @@ function render(force) {
       el(
         "p",
         library.length
-          ? "No articles match these filters."
-          : "Saved articles will appear here.",
+          ? "No matches. Try clearing your search or filters."
+          : "Your list is empty. Create a PDF or add text to save your first article.",
       ),
     );
   for (const item of hits) {
@@ -182,9 +205,10 @@ function render(force) {
       el("strong", item.title),
       el("small", fmt(m.words) + " words  ·  Grade " + m.grade.toFixed(1)),
     );
-    if (!matches(m, { ...filters, flex: false }))
+    if (matches(m, filters) && !matches(m, { ...filters, flex: false }))
       b.append(el("span", "Close match"));
     b.onclick = () => {
+      $("library").close();
       desk = false;
       render(item.id);
       $("reader").scrollIntoView({ block: "start" });
@@ -193,9 +217,10 @@ function render(force) {
   }
   $("reader").hidden = desk || !chosen;
   if (desk) {
-    document.title = "Readmark · Choose a story";
+    document.title = "Ugar’s Chance · Choose a story";
     return;
   }
+  document.title = chosen.title + " · Ugar’s Chance";
   if (chosen !== selected) {
     selected = chosen;
     if (chosen) read(chosen);
@@ -203,7 +228,6 @@ function render(force) {
 }
 function read(a) {
   const m = score(a);
-  document.title = a.title + " · Readmark";
   $("source").replaceChildren();
   if (urlOf(a.url)) {
     const link = el("a", a.source + " ↗");
@@ -338,10 +362,11 @@ $("file").onchange = async () => {
     $("headline").value = file.name.replace(/\.txt$/i, "");
   preview();
 };
-$("sample").onclick = () =>
-  save({
+$("sample").onclick = () => {
+  $("library").close();
+  return save({
     id: "story:sample",
-    source: "Readmark sample",
+    source: "Ugar’s Chance sample",
     saved: Date.now(),
     title: "The library that lends out seeds",
     text: `At the back of a small town library, a wooden box sits between two shelves. Each drawer has a label. One says beans. Another says peas. The box used to hold cards that helped people find books. Now it holds seeds.
@@ -350,6 +375,7 @@ In March, readers can take home a packet for free. They write their name on a sh
 
 In autumn, the library holds a seed swap. People bring back dry seeds in paper bags. They tell each other which plants grew well and which ones the birds ate. This year, a girl brought in a tomato as big as her hand. She had grown it in an old paint bucket on the front steps.`,
   });
+};
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText(selected.text);
@@ -434,7 +460,7 @@ for (const k of Object.keys(presets)) {
 }
 async function start() {
   $("how").textContent =
-    "Choose See 7 recommendations to check the publishers. Another 7 uses unseen stories from this set of sources. Changing the filters starts a new set. Choose PDF ↓ to download directly or Original ↗ to visit the publisher. Or paste a direct article link under Choose a story and select Create PDF. For live requests, run Start Readmark.command or use the Chrome extension. Some sites require opening the article in Chrome and clicking Readmark.";
+    "Choose See 7 recommendations to check the publishers. Another 7 uses unseen stories from this set of sources. Changing the filters starts a new set. Choose PDF ↓ to download directly or Original ↗ to visit the publisher. Or paste a direct article link under Choose a story and select Create PDF. For live requests, run Start Ugar's Chance.command or use the Chrome extension. Some sites require opening the article in Chrome and clicking Ugar’s Chance.";
   let data = {};
   try {
     data = await store.get(null);
@@ -567,9 +593,9 @@ async function loadLink(input, convert) {
     let msg = url
       ? e.message
       : "Use an article link from Aeon, The Conversation, Quanta Magazine, The Marginalian or Gates Notes.";
-    if (gates && !msg.includes("Start Readmark"))
+    if (gates && !msg.includes("Start Ugar’s Chance"))
       msg =
-        "Gates Notes did not return readable text. Open it in Chrome and click the Readmark extension when the story loads.";
+        "Gates Notes did not return readable text. Open it in Chrome and click the Ugar’s Chance extension when the story loads.";
     feedback(msg, url);
     $("linkmessage").scrollIntoView({ block: "nearest" });
   } finally {
@@ -606,7 +632,11 @@ function displayPicks() {
     : "No more stories";
   $("suggest").textContent = ahead.length ? label : "Start over";
   $("suggest").disabled = false;
-  $("suggest").onclick = ahead.length ? nextRound : rerank;
+  $("suggest").onclick = () => {
+    if (ahead.length) nextRound();
+    else rerank();
+    $("discover").scrollIntoView({ block: "start" });
+  };
   $("more").textContent = label;
   $("more").hidden = !ahead.length;
   $("back").hidden = round <= 0;
@@ -640,6 +670,9 @@ function displayPicks() {
     const pos = el("span", String(i + 1).padStart(2, "0"));
     pos.className = "position";
     const copy = el("div", "");
+    card.dataset.source = String(
+      publishers.findIndex((p) => p.name === a.source),
+    );
     const line = [a.source, a.category, a.snapshot ? "Archived listing" : ""]
       .filter(Boolean)
       .join("  ·  ");
@@ -706,7 +739,7 @@ async function recommend() {
   $("suggest").disabled = true;
   $("suggest").textContent = "Finding stories…";
   $("picks").hidden = false;
-  $("alternative").hidden = true;
+
   $("cards").replaceChildren();
   $("bottomnav").hidden = $("back").hidden = $("newscan").hidden = true;
   $("progress").textContent = "Checking four publishers…";
@@ -737,7 +770,7 @@ async function recommend() {
     feedback(
       ext
         ? "Showing archived listings. Check your network and reload the extension."
-        : "Using archived listings. Open Start Readmark.command to enable live recommendations and link downloads.",
+        : "Using archived listings. Open Start Ugar's Chance.command to enable live recommendations and link downloads.",
     );
   else feedback("");
   if (!pool.length) {
@@ -747,15 +780,52 @@ async function recommend() {
     return;
   }
   rerank();
+  if (
+    !document.querySelector("dialog[open]") &&
+    desk &&
+    $("discover").getBoundingClientRect().top > 0
+  )
+    $("discover").scrollIntoView({ block: "start" });
 }
 $("linkform").onsubmit = (e) => {
   e.preventDefault();
   loadLink($("link").value, true);
 };
-$("choose").onclick = showDesk;
+$("home").onclick = $("choose").onclick = showDesk;
+$("saved").onclick = () => $("library").showModal();
+$("listfilter").onclick = $("custom").onclick = () => $("options").showModal();
+$("listclear").onclick = () => apply("any");
+$("any").onclick = () => apply("any");
+$("brief").onclick = () => apply("low");
+$("longer").onclick = () => apply("high");
+for (const dialog of document.querySelectorAll("dialog")) {
+  dialog.addEventListener("click", (e) => {
+    if (e.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (
+      e.clientX < box.left ||
+      e.clientX > box.right ||
+      e.clientY < box.top ||
+      e.clientY > box.bottom
+    )
+      dialog.close();
+  });
+}
 const sourceNav = document.querySelector("nav.sources");
 for (const publisher of publishers) {
-  const link = el("a", publisher.name);
+  const link = el("a", "");
+  const topics = {
+    Aeon: "Philosophy & culture",
+    "The Conversation": "News & research",
+    "Quanta Magazine": "Science & mathematics",
+    "The Marginalian": "Books & ideas",
+  };
+  link.append(
+    publisherMark(publisher.name),
+    el("strong", publisher.name),
+    el("span", topics[publisher.name]),
+  );
+  link.setAttribute("aria-label", publisher.name + " (opens in a new tab)");
   link.href = publisher.home;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
@@ -764,7 +834,7 @@ for (const publisher of publishers) {
 $("suggest").onclick = $("newscan").onclick = recommend;
 $("more").onclick = () => {
   nextRound();
-  $("prompt").scrollIntoView({ block: "start" });
+  $("discover").scrollIntoView({ block: "start" });
 };
 $("back").onclick = () => {
   if (round > 0) {
@@ -774,7 +844,7 @@ $("back").onclick = () => {
 };
 $("restart").onclick = () => {
   rerank();
-  $("prompt").scrollIntoView({ block: "start" });
+  $("discover").scrollIntoView({ block: "start" });
 };
 
 start();

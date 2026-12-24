@@ -34,6 +34,8 @@ const notes = [
     "pluralize/LICENSE",
     "pdfmake/LICENSE",
     "@fontsource/roboto/LICENSE",
+    "@fontsource-variable/dm-sans/LICENSE",
+    "@fontsource-variable/newsreader/LICENSE",
   ].map((p) => p + "\n" + read("node_modules/" + p)),
   "normalize-strings 1.1.1\n" +
     read("node_modules/syllable/license").replace(
@@ -51,7 +53,19 @@ const pdf =
   read("node_modules/pdfmake/build/vfs_fonts.js");
 write(out + "pdf.js", pdf);
 write(out + "reader.html", read("src/reader.html"));
-write(out + "reader.css", read("src/reader.css"));
+const fonts = {
+  "DM.woff2": "dm-sans/files/dm-sans-latin-wght-normal.woff2",
+  "News.woff2": "newsreader/files/newsreader-latin-wght-italic.woff2",
+};
+let styles = read("src/reader.css");
+for (const [id, file] of Object.entries(fonts)) {
+  const data = fs.readFileSync("node_modules/@fontsource-variable/" + file);
+  styles = styles.replace(
+    id,
+    () => "data:font/woff2;base64," + data.toString("base64"),
+  );
+}
+write(out + "reader.css", styles);
 const inline = read("src/reader.html")
   .replaceAll(
     /icon(32|128).png/g,
@@ -61,7 +75,7 @@ const inline = read("src/reader.html")
   )
   .replace(
     '<link rel="stylesheet" href="reader.css">',
-    () => "<style>" + read("src/reader.css") + "</style>",
+    () => "<style>" + styles + "</style>",
   )
   .replace(
     '<script src="reader.js"></script>',
@@ -75,7 +89,7 @@ const inline = read("src/reader.html")
     () => "<!--\n" + notes.replaceAll("--", "—") + "\n-->\n</body>",
   );
 write(
-  "dist/Readmark.html",
+  "dist/Ugar's Chance.html",
   inline.replace(
     '<script src="pdf.js"></script>',
     () => "<script>" + pdf.replace(/<\/script/gi, "<\\/script") + "</script>",
