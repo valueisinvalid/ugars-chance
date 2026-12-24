@@ -37,11 +37,11 @@
 <section id="desk">
 <div class="eyebrow">Your reading desk</div>
 <h1>Choose a story.</h1>
+<nav class="sources" aria-label="Publishers"></nav>
 <form id="linkform">
 <label for="link">Have an article in mind?</label>
 <div class="linkrow"><input id="link" type="text" inputmode="url" required placeholder="Paste an article link" maxlength="2200" autocomplete="off"><button class="primary" id="convert">Create PDF ↓</button></div>
 </form>
-<div class="small" id="publishersline">Aeon · The Conversation · Quanta Magazine · The Marginalian</div>
 <div id="linkmessage" role="status" hidden></div>
 <div class="discoverhead">
 <div><h2 id="prompt">Not sure what to choose?</h2><p id="subprompt">Set your filters or explore a mix of lengths.</p></div>
@@ -56,7 +56,7 @@
 <p>Word counts and English reading grades come from the publisher’s feed or a previous count. Archived entries use a saved title, link and scores. An article page is fetched only when selected. Unscored stories have no estimated grade. If close matches are enabled, any remaining places can include clearly labeled alternatives outside your targets.</p>
 </details>
 </section>
-<div id="alternative" class="row"><button id="browse" class="text">Browse publishers ↗</button><button id="sample" class="text">Try a sample</button></div>
+<div id="alternative" class="row"><button id="sample" class="text">Try a sample</button></div>
 </section>
 <section id="reader" hidden>
 <div id="excluded" hidden></div>
@@ -87,13 +87,6 @@
 <textarea id="content" required maxlength="750000" placeholder="Paste the article body here. Leave out the navigation and comments."></textarea>
 <div class="row"><span class="small" id="live"></span><button class="primary" id="save">Save article</button></div>
 </form></dialog>
-<dialog id="publishers"><div class="row"><h2>Choose a source</h2><button class="quiet close" aria-label="Close">✕</button></div><p id="hint">Open the original article, then copy its address to Readmark.</p><div class="sources">
-<a href="https://aeon.co" target="_blank" rel="noreferrer">Aeon</a>
-<a href="https://theconversation.com/global" target="_blank" rel="noreferrer">The Conversation</a>
-<a href="https://www.quantamagazine.org" target="_blank" rel="noreferrer">Quanta Magazine</a>
-<a href="https://www.themarginalian.org/" target="_blank" rel="noreferrer">The Marginalian</a>
-</div>
-</dialog>
 <dialog id="guide">
 <div class="row"><h2>How it works</h2><button class="quiet close" aria-label="Close">✕</button></div>
 <h3>Choose one article</h3><p id="how"></p>

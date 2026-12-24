@@ -753,7 +753,14 @@ $("linkform").onsubmit = (e) => {
   loadLink($("link").value, true);
 };
 $("choose").onclick = showDesk;
-$("browse").onclick = () => $("publishers").showModal();
+const sourceNav = document.querySelector("nav.sources");
+for (const publisher of publishers) {
+  const link = el("a", publisher.name);
+  link.href = publisher.home;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  sourceNav.append(link);
+}
 $("suggest").onclick = $("newscan").onclick = recommend;
 $("more").onclick = () => {
   nextRound();

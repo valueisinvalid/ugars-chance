@@ -258,19 +258,18 @@ h1 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin: 30px 0;
-  max-width: 610px;
+  margin: 0 0 28px;
 }
 .sources a {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font: 20px var(--serif);
+  font: 19px/1.2 var(--serif);
   text-decoration: none;
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 18px;
+  padding: 15px 17px;
   color: var(--ink);
 }
 .sources a:after {
@@ -281,9 +280,6 @@ h1 {
 .start {
   justify-content: flex-start;
   flex-wrap: wrap;
-}
-#hint {
-  margin-top: 14px;
 }
 #storageinfo,
 #nomatch button {
@@ -429,8 +425,9 @@ textarea {
     grid-template-columns: 264px minmax(0, 1fr);
     gap: 18px;
   }
-  .sources {
-    grid-template-columns: 1fr;
+  .sources a {
+    padding: 12px;
+    font-size: 17px;
   }
   #empty {
     padding: 38px;
@@ -651,7 +648,7 @@ textarea {
   padding: clamp(25px, 4vw, 57px);
 }
 #desk h1 {
-  margin: 10px 0 32px;
+  margin: 10px 0 22px;
 }
 #linkform label {
   font-size: 15px;
@@ -674,8 +671,20 @@ textarea {
 #suggest {
   min-height: 48px;
 }
-#publishersline {
-  margin-top: 9px;
+@media (max-width: 480px) {
+  .sources {
+    gap: 8px;
+  }
+  .sources a {
+    font-size: 16px;
+    padding: 10px;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 370px) {
+  .sources {
+    grid-template-columns: 1fr;
+  }
 }
 .discoverhead {
   margin: 30px 0 12px;
