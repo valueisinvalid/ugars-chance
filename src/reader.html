@@ -44,7 +44,7 @@
 <div id="syncInfo" role="status"></div>
 <button id="conflict" class="text" hidden>Download conflicting local edits</button>
 <button id="expired" hidden>Reload to sign in</button>
-<p>Open the same site on another device and sign in to continue reading.</p>
+<p id="profileHint">Open the same site on another device and sign in to continue reading.</p>
 <div id="recognitionOption" hidden><label class="loose"><input type="checkbox" id="recognition"> Recognize Turkish handwriting</label>
 <p>Send each handwritten word to MyScript for recognition on this device. The original ink stays in your notes. Use Type to correct the result.</p></div>
 <p id="recognitionInfo">Handwriting is saved as ink. Turkish recognition is not configured on this server.</p>
@@ -136,7 +136,7 @@ Long &amp; complex</button>
 </div>
 <button id="inkBack" disabled hidden title="Undo last stroke" aria-label="Undo last stroke"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M3 11h12a6 6 0 0 1 6 6v2"/></svg></button>
 <div class="spacer"></div>
-<div id="zoomControls" role="group" aria-label="Reading zoom">
+<div id="zoomControls" role="group" aria-label="Reading zoom" aria-describedby="zoomHint">
 <button id="zoomOut" aria-label="Zoom out" title="Zoom out (−)">−</button>
 <button id="zoomReset" aria-label="Reset zoom" title="Reset zoom (0)">100%</button>
 <button id="zoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
@@ -144,7 +144,10 @@ Long &amp; complex</button>
 <button id="visibility" aria-pressed="true" title="Hide translations" aria-label="Hide translations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></svg></button>
 <button id="articleNotes" aria-label="My words in this story"><span>My words</span> <b>0</b></button>
 </div>
-<div id="studyHint" class="small">Select a word to add its Turkish meaning. Notes save automatically in this browser.</div>
+<div id="studyHint" class="small">
+<span id="noteHint"></span>
+<span id="zoomHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-5 5M10 20H4v-6m0 6 5-5"/><circle cx="9" cy="10" r="2"/><circle cx="15" cy="14" r="2"/></svg>Spread two fingers to zoom in. Pinch to zoom out.</span>
+</div>
 <div id="pageView"><div id="pageExtent"><div id="body" aria-label="Article text"></div></div></div>
 </article>
 </section>

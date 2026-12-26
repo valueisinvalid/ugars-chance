@@ -31,6 +31,12 @@ test("reader, pen, notebook and draft recovery", async (t) => {
   await page.goto("http://127.0.0.1:" + server.address().port);
   await capture("desk");
   await click("#recent button");
+  const zoomHint = page.locator("#zoomHint");
+  assert.match(
+    await zoomHint.innerText(),
+    /two fingers to zoom in.*Pinch to zoom out/i,
+  );
+  assert.equal(await zoomHint.isVisible(), true);
   await page
     .locator(".token")
     .filter({ hasText: /^library$/ })
@@ -44,6 +50,7 @@ test("reader, pen, notebook and draft recovery", async (t) => {
   await click("#pdf");
   assert.match((await pdf).suggestedFilename(), /\.pdf$/);
   await click("#penMode");
+  assert.equal(await zoomHint.isVisible(), true);
   const first = page
     .locator(".token")
     .filter({ hasText: /^small$/ })
@@ -229,6 +236,10 @@ test("reader, pen, notebook and draft recovery", async (t) => {
   await pan(710, 520);
   assert.equal(await page.locator("#annotation").isVisible(), false);
   const pageView = page.locator("#pageView");
+  assert.equal(
+    await pageView.evaluate((node) => getComputedStyle(node).scrollbarWidth),
+    "none",
+  );
   assert(await pageView.evaluate((node) => node.scrollLeft > 130));
   const last = page
     .locator(".token")

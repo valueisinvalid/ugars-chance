@@ -1315,7 +1315,27 @@ textarea {
   opacity: 0.45;
 }
 #studyHint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px 12px;
   margin: 0 4px 22px;
+}
+#zoomHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #6044a4;
+}
+#zoomHint svg {
+  flex: 0 0 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 #body {
   line-height: 2.05;
@@ -1757,6 +1777,13 @@ button.articleLink::after {
 #accountPanel {
   width: min(440px, 94vw);
 }
+#accountTitle {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#accountPanel:has(#profile:not([hidden])) #accountTitle {
+  font-size: 21px;
+}
 #accountPanel .loose {
   display: flex;
   align-items: flex-start;
@@ -1847,10 +1874,13 @@ button.articleLink::after {
 #pageView {
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   overscroll-behavior-x: contain;
   touch-action: none;
   overflow-anchor: none;
+}
+#pageView::-webkit-scrollbar {
+  display: none;
 }
 #pageExtent {
   position: relative;

@@ -236,11 +236,13 @@ export function cloud(guest, changed) {
     let session;
     try {
       session = await request("session");
-    } catch {
+    } catch (error) {
       $("accountError").textContent =
-        "Could not reach the account service. Reload to reconnect.";
+        error.status === 403
+          ? error.message
+          : "Could not reach the account service. Reload to reconnect.";
       $("authForm").hidden = true;
-      $("syncLabel").textContent = "Offline";
+      $("syncLabel").textContent = error.status === 403 ? "Guest" : "Offline";
       return;
     }
     user = session.user;
@@ -249,6 +251,11 @@ export function cloud(guest, changed) {
       $("authForm").hidden = true;
       $("profile").hidden = false;
       $("accountTitle").textContent = user.name;
+      if (user.provider === "tailscale") {
+        $("logout").hidden = true;
+        $("profileHint").textContent =
+          "Signed in through Tailscale. Use the same Tailscale account on another device to pick up where you left off.";
+      }
       $("accountButton").setAttribute("aria-label", "Account");
       $("syncLabel").textContent = "Syncing…";
       $("backupInfo").textContent =

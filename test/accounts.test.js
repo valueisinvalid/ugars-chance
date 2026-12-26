@@ -186,3 +186,60 @@ test("mail challenges expire, lock after five misses, and never fall back to unv
   assert.deepEqual(sent.to, ["me@example.org"]);
   assert.match(sent.text, /00002134/);
 });
+
+test("Serve keeps progress separate by identity and rejects another reader's owner ID", async (t) => {
+  const origin = "https://reader.example.ts.net:8443";
+  const server = createApp(origin, undefined, { tailscale: true });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => server.close());
+  const base = "http://127.0.0.1:" + server.address().port;
+  const call = async (login, path, data) =>
+    fetch(base + path, {
+      headers: {
+        origin,
+        "content-type": "application/json",
+        ...(login ? { "tailscale-user-login": login } : {}),
+      },
+      method: data ? "POST" : "GET",
+      body: JSON.stringify(data),
+    });
+  const session = async (login) =>
+    (await (await call(login, "/api/session")).json()).user;
+  const a = "reader1@example.org",
+    b = "reader2@example.org";
+  assert.equal((await call("", "/api/session")).status, 403);
+  assert.equal((await call(a, "/api/login", {})).status, 403);
+  assert.equal((await call(a, "/")).url, base + "/ugars-chance");
+  const first = await session(a),
+    second = await session(b);
+  assert.notEqual(first.id, second.id);
+  assert.equal(first.provider, "tailscale");
+  const k = "place:story:sample";
+  const value = { offset: 78, pen: true };
+  const sync = (login, owner, edits = []) =>
+    call(login, "/api/sync", { owner, since: 0, edits });
+  assert.equal((await sync(a, first.id, [{ k, value, base: 0 }])).status, 200);
+  assert.equal((await sync(b, first.id)).status, 401);
+  assert.deepEqual((await (await sync(b, second.id)).json()).changes, []);
+  const sameReader = await session(a);
+  assert.equal(sameReader.id, first.id);
+  assert.deepEqual(
+    (await (await sync(a, sameReader.id)).json()).changes[0].value,
+    value,
+  );
+});
+
+test("public server ignores Tailscale identity headers", async (t) => {
+  const server = createApp("https://reader.example.org", undefined, {
+    sendCode: null,
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => server.close());
+  const res = await fetch(
+    "http://127.0.0.1:" + server.address().port + "/api/session",
+    { headers: { "tailscale-user-login": "reader@example.org" } },
+  );
+  assert.equal((await res.json()).user, null);
+});

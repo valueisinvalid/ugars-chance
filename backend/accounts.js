@@ -85,7 +85,12 @@ async function read(req, max) {
 
 export function accounts(
   origin,
-  { file = ":memory:", recognize = myScript(), sendCode = resend() } = {},
+  {
+    file = ":memory:",
+    recognize = myScript(),
+    sendCode = resend(),
+    tailscale = false,
+  } = {},
 ) {
   if (file !== ":memory:")
     mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
@@ -196,6 +201,28 @@ export function accounts(
       })),
     };
   }
+  // Only the explicitly configured Serve instance trusts the local proxy.
+  // A reserved username namespace prevents collisions with password logins.
+  function tailnetUser(req) {
+    const login = req.headers["tailscale-user-login"];
+    const local =
+      req.socket.remoteAddress === "127.0.0.1" ||
+      typeof req.socket.server.address() === "string";
+    if (!local || typeof login !== "string" || !/^[^\s,]{1,320}$/.test(login))
+      error(403, "Connect using a personal Tailscale account.");
+    const key = ":ts:" + hash(login.toLowerCase());
+    let id = find.get(key)?.id;
+    if (!id) {
+      id = randomUUID();
+      db.prepare("INSERT INTO users VALUES (?,?,?,?)").run(
+        id,
+        key,
+        "",
+        Buffer.alloc(0),
+      );
+    }
+    return { id, name: login, provider: "tailscale" };
+  }
   async function route(req, res) {
     const token = hash(
       (req.headers.cookie || "")
@@ -203,12 +230,12 @@ export function accounts(
         .find((x) => x.startsWith(cookie + "="))
         ?.slice(cookie.length + 1) || "",
     );
-    const user = session.get(token, Date.now());
+    const user = tailscale ? tailnetUser(req) : session.get(token, Date.now());
     if (req.method === "GET" && req.url === "/api/session")
       return {
         user: user ?? null,
         recognition: !!recognize,
-        registration: !!sendCode,
+        registration: !tailscale && !!sendCode,
       };
     if (
       req.method !== "POST" ||
@@ -216,6 +243,8 @@ export function accounts(
       req.headers["content-type"] !== "application/json"
     )
       error(403, "Check the site address.");
+    if (tailscale && !["/api/sync", "/api/recognize"].includes(req.url))
+      error(403, "Account managed by Tailscale.");
     if (req.url === "/api/email-code") {
       const data = await read(req, 1024);
       return codes.issue(data?.email, clientAddress(req));

@@ -25,6 +25,12 @@ Metin üzerinde iki parmağını açıp kapat veya **−** ve **+** düğmelerin
 
 Misafir verileri yalnızca kullanılan tarayıcıda tutulur. Bağımsız HTML dosyası, Python yardımcısı ve Chrome eklentisi yerel çalışır. Bu sürümlerdeki yazıları hesaba geçirmek için yedeği web sürümünde oturum açtıktan sonra içe aktar.
 
+### Özel ağ önizlemesi
+
+Tailscale Serve ile erişilen geçici sürümde adresin sonu `/ugars-chance` olur. Kişisel Tailscale hesabı otomatik tanınır. Aynı kimlikle bağlanan cihazlar bir kitaplığı paylaşır. Ayrı kitaplıklar için ayrı Tailscale hesapları gerekir. Farklı sunucuların kitaplıkları otomatik taşınmaz. Eski tarayıcıdaki misafir notlarını aşağıdaki yedekleme adımlarıyla kopyalayabilirsin.
+
+Bu mod yalnızca özel Serve bağlantısında `TAILSCALE_AUTH=1` ve HTTPS `PUBLIC_ORIGIN` ile açılır. Sunucuda `SERVE_SOCKET` ile erişimi kısıtlı bir Unix soketi kullan. Tek kullanıcılı yerel denemelerde `HOST=127.0.0.1` de desteklenir. Yerel servise doğrudan erişen süreçler kimlik başlığı gönderebildiği için bu modu genel web sunucusunda etkinleştirme. Standart dağıtımda e-posta doğrulaması geçerlidir.
+
 **My words → Back up library** ile yazıları, notları, çizimleri, okuma konumlarını ve taslakları tek bir JSON dosyasında indir. Diğer cihazda **My words → Import backup** ile dosyayı aç. İçe aktarma yazıları yeni kopyalar olarak ekler. Yedek şifrelenmez. PDF ve TXT indirmeleri özgün metni içerir.
 
 ### Türkçe el yazısı tanıma

@@ -290,9 +290,9 @@ export function createStudy({
     $("noteFooter").querySelector("span").textContent = pen
       ? "Auto-save on"
       : "Shift + Enter · Next word";
-    $("studyHint").textContent = pen
-      ? "Write above a word. Pinch to zoom or swipe left for more room at the end of a line."
-      : "Select a word to add its Turkish meaning. Notes save automatically.";
+    $("noteHint").textContent = pen
+      ? "Write above a word. Swipe left for more room."
+      : "Select a word to add a note. Notes autosave.";
     input.placeholder = pen
       ? "Türkçe karşılığı (isteğe bağlı)"
       : "Türkçe karşılığı";

@@ -136,7 +136,16 @@ export function createApp(origin, getPage = retrieve, options) {
       if (["HEAD", "GET"].includes(req.method)) {
         const path = req.url.split("?")[0];
         if (path === "/status") return reply(200, { ok: true });
-        const asset = assets.get(path === "/" ? "/index.html" : path);
+        if (path === "/ugars-chance/" || (path === "/" && options?.tailscale)) {
+          res.writeHead(302, {
+            Location: "/ugars-chance",
+            "Cache-Control": "no-store",
+          });
+          return res.end();
+        }
+        const asset = assets.get(
+          path === "/" || path === "/ugars-chance" ? "/index.html" : path,
+        );
         return asset ? reply(200, asset.body, asset.type) : reply(404, {});
       }
       if (req.method !== "POST" || req.url !== "/fetch") return reply(404, {});
@@ -196,11 +205,25 @@ if (
     !["127.0.0.1", "localhost"].includes(origin.hostname)
   )
     throw Error("Use an HTTPS PUBLIC_ORIGIN for the hosted site.");
-  createApp(origin.origin, retrieve, {
-    file: process.env.DATABASE_PATH || "data/library.sqlite",
-  }).listen(port, process.env.HOST || "0.0.0.0", () => {
-    console.log(
-      "Ugar’s Chance listening on port " + port + " for " + origin.origin,
+  const tailscale = process.env.TAILSCALE_AUTH === "1";
+  const socket = tailscale && process.env.SERVE_SOCKET;
+  if (
+    tailscale &&
+    ((!socket && process.env.HOST !== "127.0.0.1") ||
+      (socket && !socket.startsWith("/")) ||
+      origin.protocol !== "https:" ||
+      !origin.hostname.endsWith(".ts.net"))
+  )
+    throw Error(
+      "Tailscale identity requires a private socket or loopback and an HTTPS ts.net origin.",
     );
+  const server = createApp(origin.origin, retrieve, {
+    tailscale,
+    file: process.env.DATABASE_PATH || "data/library.sqlite",
   });
+  if (socket) server.listen(socket);
+  else server.listen(port, process.env.HOST || "0.0.0.0");
+  server.on("listening", () =>
+    console.log("Ugar’s Chance listening for " + origin.origin),
+  );
 }
