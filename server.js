@@ -1,4 +1,5 @@
 // Hosted version. The extension and offline HTML use their own transports.
+import { accounts } from "./backend/accounts.js";
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -95,7 +96,8 @@ async function retrieve(url) {
   throw Error();
 }
 
-export function createApp(origin, getPage = retrieve) {
+export function createApp(origin, getPage = retrieve, options) {
+  const api = accounts(origin, options);
   const assets = new Map(
     Object.entries(types).map(([name, type]) => [
       "/" + name,
@@ -109,7 +111,7 @@ export function createApp(origin, getPage = retrieve) {
     requests = 0,
     reset = 0;
   const feeds = new Map();
-  return createServer(
+  const server = createServer(
     { requestTimeout: 15000, headersTimeout: 10000 },
     async (req, res) => {
       function reply(code, payload, type = "application/json; charset=utf-8") {
@@ -130,6 +132,7 @@ export function createApp(origin, getPage = retrieve) {
         });
         res.end(data);
       }
+      if (req.url.startsWith("/api/")) return api.handle(req, res, reply);
       if (["HEAD", "GET"].includes(req.method)) {
         const path = req.url.split("?")[0];
         if (path === "/status") return reply(200, { ok: true });
@@ -177,6 +180,8 @@ export function createApp(origin, getPage = retrieve) {
       }
     },
   );
+  server.on("close", api.close);
+  return server;
 }
 if (
   process.argv[1] &&
@@ -191,7 +196,9 @@ if (
     !["127.0.0.1", "localhost"].includes(origin.hostname)
   )
     throw Error("Use an HTTPS PUBLIC_ORIGIN for the hosted site.");
-  createApp(origin.origin).listen(port, process.env.HOST || "0.0.0.0", () => {
+  createApp(origin.origin, retrieve, {
+    file: process.env.DATABASE_PATH || "data/library.sqlite",
+  }).listen(port, process.env.HOST || "0.0.0.0", () => {
     console.log(
       "Ugar’s Chance listening on port " + port + " for " + origin.origin,
     );

@@ -1,4 +1,6 @@
-import { tokens, context, relocate } from "./annotations.js";
+import { readerZoom } from "./zoom.js";
+import { directInk, fitInk } from "./direct.js";
+import { tokens, context, relocate, sentenceAt } from "./annotations.js";
 import { handwriting, penPad } from "./ink.js";
 
 const $ = (id) => document.getElementById(id);
@@ -18,7 +20,14 @@ function normalized(text) {
     .replaceAll("ı", "i");
 }
 
-export function createStudy({ store, library, open, notice, toast }) {
+export function createStudy({
+  store,
+  library,
+  open,
+  notice,
+  toast,
+  recognize,
+}) {
   const notes = new Map(),
     progress = new Map();
   let article,
@@ -34,7 +43,92 @@ export function createStudy({ store, library, open, notice, toast }) {
     [...notes.values()].filter((n) => n.article === id);
   const pad = penPad($("paper"), $("undo"), $("clearInk"), (strokes) => {
     active.strokes = strokes;
+    delete active.ink;
+    if (active.recognized) input.value = "";
+    delete active.recognized;
     persist();
+  });
+
+  function noteFor(node) {
+    const offset = Number(node.dataset.offset),
+      word = node.firstChild.data;
+    const existing = currentNotes(article.id).find((n) => n.offset === offset);
+    return (
+      existing || {
+        id: "note:" + crypto.randomUUID(),
+        article: article.id,
+        offset,
+        word,
+        excerpt: context(article.text, offset, word),
+        meaning: "",
+        strokes: [],
+      }
+    );
+  }
+  function storeInk(note) {
+    const empty = !note.strokes.length && !note.meaning;
+    if (empty) notes.delete(note.id);
+    else notes.set(note.id, note);
+    const result = empty
+      ? store.remove(note.id)
+      : store.set({ [note.id]: note });
+    result.catch(() =>
+      notice("Could not save ink. Back up the library before leaving."),
+    );
+    if (article) count();
+  }
+  async function transcribe(note) {
+    if (!recognize || !note.strokes.length || note.meaning) return;
+    try {
+      const text = await recognize(note.strokes);
+      if (!text || notes.get(note.id) !== note || active?.id === note.id)
+        return;
+      const updated = {
+        ...note,
+        meaning: text,
+        recognized: true,
+        updated: Date.now(),
+      };
+      storeInk(updated);
+      if (article?.id === note.article) decorate(updated);
+    } catch {
+      toast("Could not read the handwriting. Ink saved.");
+    }
+  }
+  const direct = directInk(body, $("inkBack"), {
+    save(node, line) {
+      const before = noteFor(node);
+      const ink = [...(before.ink || []), line];
+      const note = {
+        ...before,
+        ink,
+        strokes: fitInk(ink),
+        meaning: before.recognized ? "" : before.meaning,
+        recognized: false,
+        updated: Date.now(),
+      };
+      storeInk(note);
+      savePlace();
+      return { before, note };
+    },
+    commit(note) {
+      decorate(note);
+      transcribe(note);
+    },
+    restore({ before, note }) {
+      if (
+        notes.get(note.id)?.updated !== note.updated &&
+        notes.get(note.id)?.strokes !== note.strokes
+      )
+        return;
+      storeInk(before);
+      if (!direct.busy) decorate(before);
+    },
+  });
+
+  const zoom = readerZoom(body, {
+    drawing: () => direct.drawing,
+    onMove: position,
   });
 
   function load(data, replace = false) {
@@ -49,9 +143,33 @@ export function createStudy({ store, library, open, notice, toast }) {
     if (data.lastRead) last = data.lastRead;
   }
 
+  function remote(keys, data) {
+    for (const k of keys) {
+      const value = data[k];
+      if (k === "lastRead") last = value;
+      if (k.startsWith("place:")) {
+        if (value) progress.set(k.slice(6), value);
+        else progress.delete(k.slice(6));
+      }
+      if (!k.startsWith("note:")) continue;
+      const before = notes.get(k);
+      notes.delete(k);
+      if (before && article?.id === before.article) decorate(before);
+      if (value) {
+        notes.set(k, value);
+        if (article?.id === value.article) decorate(value);
+      }
+    }
+    if (article) count();
+    if ($("wordsPanel").open) list();
+  }
+
+  let savedY;
   function savePlace() {
     clearTimeout(scrollTimer);
+    scrollTimer = null;
     if (!article || $("reader").hidden) return;
+    savedY = window.scrollY;
     // Use a word near the top of the viewport so reflow and rotation are safe.
     let low = 0,
       high = words.length - 1;
@@ -84,9 +202,11 @@ export function createStudy({ store, library, open, notice, toast }) {
     savePlace();
   }
 
-  function leave() {
+  function leave(save = true) {
     if (!article) return;
-    savePlace();
+    direct.reset();
+    if (save && (scrollTimer || active || savedY !== window.scrollY))
+      savePlace();
     close();
     article = null;
     clearTimeout(scrollTimer);
@@ -125,10 +245,19 @@ export function createStudy({ store, library, open, notice, toast }) {
     const node = byOffset.get(note.offset);
     if (!node || node.firstChild.data !== note.word) return;
     node.querySelector(".gloss")?.remove();
+    node.querySelector(".originalInk")?.remove();
     if (!notes.has(note.id)) return;
     const label = element("span", "");
     label.className = "gloss";
     label.lang = "tr";
+    if (note.ink?.length) {
+      const original = handwriting(note.ink);
+      original.classList.add("originalInk");
+      original.removeAttribute("viewBox");
+      node.append(original);
+      label.classList.add("pinned");
+      if (note.meaning && !note.recognized) label.classList.add("manual");
+    }
     if (note.strokes.length) label.append(handwriting(note.strokes));
     if (note.meaning) label.append(element("span", note.meaning));
     node.append(label);
@@ -139,7 +268,11 @@ export function createStudy({ store, library, open, notice, toast }) {
     ).length;
   }
   function mode(value) {
+    direct.finish();
     pen = value;
+    body.classList.toggle("freehand", pen);
+    zoom.layout();
+    $("inkBack").hidden = !pen;
     $("typeMode").setAttribute("aria-pressed", String(!pen));
     $("penMode").setAttribute("aria-pressed", String(pen));
     $("switchMode").textContent = pen ? "Type" : "Pen";
@@ -148,8 +281,8 @@ export function createStudy({ store, library, open, notice, toast }) {
       ? "Auto-save on"
       : "Shift + Enter · Next word";
     $("studyHint").textContent = pen
-      ? "Tap a word, then write its Turkish meaning on the pad."
-      : "Select a word to add its Turkish meaning. Notes save automatically in this browser.";
+      ? "Write above a word. Pinch to zoom or swipe left for more room at the end of a line."
+      : "Select a word to add its Turkish meaning. Notes save automatically.";
     input.placeholder = pen
       ? "Türkçe karşılığı (isteğe bağlı)"
       : "Türkçe karşılığı";
@@ -207,31 +340,15 @@ export function createStudy({ store, library, open, notice, toast }) {
   function select(node, usePen, focus = true) {
     close();
     aim(node);
-    const offset = Number(node.dataset.offset),
-      word = node.firstChild.data;
-    const existing = currentNotes(article.id).find((n) => n.offset === offset);
-    active = existing
-      ? { ...existing }
-      : {
-          id: "note:" + crypto.randomUUID(),
-          article: article.id,
-          offset,
-          word,
-          excerpt: context(article.text, offset, word),
-          meaning: "",
-          strokes: [],
-        };
+    active = { ...noteFor(node) };
+    const existing = notes.has(active.id);
     node.classList.add("active");
-    $("term").textContent = word;
+    $("term").textContent = active.word;
     $("noteStatus").textContent = existing ? "Saved" : "";
     $("removeNote").hidden = !existing;
     input.value = active.meaning;
     pad.reset(active.strokes);
-    mode(
-      usePen ||
-        (existing && !existing.meaning && existing.strokes.length > 0) ||
-        false,
-    );
+    mode(usePen);
     editor.hidden = false;
     position();
     if (focus && !pen) {
@@ -244,14 +361,21 @@ export function createStudy({ store, library, open, notice, toast }) {
     if (!active) return;
     pad.finish();
     decorate(active);
+    if (notes.get(active.id) === active) transcribe(active);
     focusWord.classList.remove("active");
     editor.hidden = true;
     active = null;
     if (returnFocus) focusWord.focus({ preventScroll: true });
   }
 
-  $("typeMode").onclick = () => mode(false);
-  $("penMode").onclick = () => mode(true);
+  $("typeMode").onclick = () => {
+    mode(false);
+    savePlace();
+  };
+  $("penMode").onclick = () => {
+    mode(true);
+    savePlace();
+  };
   $("switchMode").onclick = () => {
     mode(!pen);
     position();
@@ -265,7 +389,10 @@ export function createStudy({ store, library, open, notice, toast }) {
     button.setAttribute("aria-label", button.title);
     button.setAttribute("aria-pressed", String(!hidden));
   };
-  input.oninput = persist;
+  input.oninput = () => {
+    delete active.recognized;
+    persist();
+  };
   input.onkeydown = (event) => {
     if (event.key !== "Enter" || !event.shiftKey || event.isComposing) return;
     event.preventDefault();
@@ -318,7 +445,11 @@ export function createStudy({ store, library, open, notice, toast }) {
     }
   };
   document.addEventListener("pointerdown", (e) => {
-    if (!active || editor.contains(e.target) || e.target.closest(".token"))
+    if (
+      !active ||
+      editor.contains(e.target) ||
+      e.target.closest(".token,#zoomControls")
+    )
       return;
     close();
     savePlace();
@@ -347,8 +478,9 @@ export function createStudy({ store, library, open, notice, toast }) {
   window.visualViewport?.addEventListener("resize", position);
   window.visualViewport?.addEventListener("scroll", position);
   function flush() {
+    direct.finish();
     pad.finish();
-    savePlace();
+    if (scrollTimer || active || savedY !== window.scrollY) savePlace();
   }
   window.addEventListener("pagehide", flush);
   document.addEventListener("visibilitychange", () => {
@@ -369,11 +501,12 @@ export function createStudy({ store, library, open, notice, toast }) {
         ($("wordScope").value === "story" && item.id !== article?.id)
       )
         continue;
+      // Recompute from the article so older, truncated excerpts are fixed too.
+      const sentence = sentenceAt(item.text, note.offset);
+      const excerpt = sentence?.text || note.excerpt;
       if (
         !normalized(
-          [note.word, note.meaning, item.title, item.source, note.excerpt].join(
-            " ",
-          ),
+          [note.word, note.meaning, item.title, item.source, excerpt].join(" "),
         ).includes(query)
       )
         continue;
@@ -383,11 +516,20 @@ export function createStudy({ store, library, open, notice, toast }) {
       const pair = element("strong", note.word);
       if (note.meaning) pair.append(element("span", note.meaning));
       if (note.strokes.length) pair.append(handwriting(note.strokes));
-      row.append(
-        pair,
-        element("small", note.excerpt),
-        element("small", item.title + " · " + item.source + " ↗"),
-      );
+      const line = element("small", "");
+      line.className = "sentence";
+      if (
+        sentence &&
+        excerpt.slice(sentence.index, sentence.index + note.word.length) ===
+          note.word
+      )
+        line.append(
+          excerpt.slice(0, sentence.index),
+          element("mark", note.word),
+          excerpt.slice(sentence.index + note.word.length),
+        );
+      else line.textContent = excerpt;
+      row.append(pair, line);
       if (note.offset < 0)
         row.append(element("small", "Original passage edited"));
       row.onclick = () => {
@@ -405,7 +547,19 @@ export function createStudy({ store, library, open, notice, toast }) {
             "This passage was edited. The original excerpt is in My words.",
           );
       };
-      rows.append(row);
+      const entry = element("div", "");
+      entry.className = "wordEntry";
+      const external = /^https?:\/\//i.test(item.url || "");
+      const link = element(external ? "a" : "button", "Article");
+      link.className = "articleLink";
+      link.title = item.title + " · " + item.source;
+      if (external) {
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      } else link.onclick = row.onclick;
+      entry.append(row, link);
+      rows.append(entry);
     }
     $("wordCount").textContent = total + (total === 1 ? " note" : " notes");
     if (!total)
@@ -450,7 +604,11 @@ export function createStudy({ store, library, open, notice, toast }) {
       );
   }
   return {
+    get busy() {
+      return !!active || direct.busy;
+    },
     draw,
+    remote,
     load,
     leave,
     restore,

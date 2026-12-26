@@ -1,14 +1,27 @@
 // Offsets use the same UTF-16 indices as String.slice and RegExp.matchAll.
 export const tokens = /[\p{L}\p{M}]+(?:[’'‐-][\p{L}\p{M}]+)*|\d+(?:[.,]\d+)*/gu;
 
+const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
+export function sentenceAt(text, offset) {
+  if (offset < 0 || offset >= text.length) return null;
+  const start = text.lastIndexOf("\n\n", offset);
+  const end = text.indexOf("\n\n", offset);
+  const from = start < 0 ? 0 : start + 2;
+  const paragraph = text.slice(from, end < 0 ? text.length : end);
+  // Keep UTF-16 positions intact while masking non-terminal title periods.
+  const masked = paragraph
+    .replace(/\b(Mrs?|Ms|Dr|Prof|St|Jr|Sr|Gen)\.(?=\s+\p{Lu})/gu, "$1_")
+    .replace(/[\r\n]/g, " ");
+  const range = sentences.segment(masked).containing(offset - from);
+  if (!range) return null;
+  const raw = paragraph.slice(range.index, range.index + range.segment.length);
+  return {
+    text: raw.trim(),
+    index: offset - from - range.index - (raw.length - raw.trimStart().length),
+  };
+}
 export function context(text, offset, word) {
-  const left = text.slice(Math.max(0, offset - 65), offset);
-  const right = text.slice(offset + word.length, offset + word.length + 65);
-  return (
-    left.slice(left.lastIndexOf("\n") + 1) +
-    word +
-    right.split("\n")[0]
-  ).trim();
+  return sentenceAt(text, offset)?.text || word;
 }
 
 // Preserve the unchanged edges of an edit. Inside the changed region only
@@ -80,4 +93,22 @@ export function bounds(strokes) {
       bottom = Math.max(bottom, y);
     }
   return [left - 6, top - 6, right - left + 12, bottom - top + 12];
+}
+
+export function validOriginalInk(ink) {
+  return (
+    Array.isArray(ink) &&
+    ink.length > 0 &&
+    ink.every(
+      (line) =>
+        Array.isArray(line) &&
+        line.length > 0 &&
+        line.every(
+          (point) =>
+            Array.isArray(point) &&
+            point.length === 2 &&
+            point.every((n) => Number.isFinite(n) && Math.abs(n) <= 10000),
+        ),
+    )
+  );
 }

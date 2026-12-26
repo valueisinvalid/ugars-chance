@@ -1,3 +1,4 @@
+import { cloud } from "./cloud.js";
 import { restoreBackup } from "./backup.js";
 import { createStudy } from "./study.js";
 import { publisherMark } from "./marks.js";
@@ -13,7 +14,7 @@ import { exportPDF } from "./pdf.js";
 import { analyze, matches, boundary } from "./metrics.js";
 const $ = (id) => document.getElementById(id);
 const ext = location.protocol === "chrome-extension:";
-const store = ext
+const guest = ext
   ? chrome.storage.local
   : {
       async get() {
@@ -43,7 +44,53 @@ const store = ext
         localStorage.removeItem("readmark:" + k);
       },
     };
+const pendingRemote = new Set();
+let remoteTimer;
+function remoteChange(keys) {
+  for (const key of keys) pendingRemote.add(key);
+  clearTimeout(remoteTimer);
+  remoteTimer = setTimeout(applyRemote, 60);
+}
+async function applyRemote() {
+  if (
+    study.busy ||
+    $("editor").open ||
+    $("confirm").open ||
+    $("options").open
+  ) {
+    remoteTimer = setTimeout(applyRemote, 500);
+    return;
+  }
+  const keys = [...pendingRemote];
+  pendingRemote.clear();
+  const data = await store.get(keys);
+  for (const k of keys) {
+    if (k.startsWith("story:")) {
+      library = library.filter((a) => a.id !== k);
+      if (data[k]) library.push(data[k]);
+    }
+    if (k.startsWith("draft:")) {
+      if (data[k]) drafts.set(k, data[k]);
+      else drafts.delete(k);
+    }
+    if (k === "preferences") {
+      filters = { ...presets, ...data.preferences };
+      sync();
+      rerank();
+    }
+  }
+  study.remote(keys, data);
+  if (selected && keys.includes(selected.id)) {
+    study.leave(false);
+    if (!data[selected.id]) desk = true;
+    selected = null;
+  }
+  render();
+}
+const account = cloud(guest, remoteChange);
+const store = account.store;
 const study = createStudy({
+  recognize: account.recognize,
   store,
   library: () => library,
   open: openStory,
@@ -341,7 +388,9 @@ function saveDraft() {
   };
   drafts.set(key, draft);
   $("draftInfo").hidden = false;
-  $("draftStatus").textContent = "Draft saved on this device";
+  $("draftStatus").textContent = account.signedIn
+    ? "Draft saved · Auto-sync on"
+    : "Draft saved on this device";
   store.set({ [key]: draft }).catch(() => {
     $("draftStatus").textContent =
       "Draft not saved. Storage full or unavailable.";
@@ -636,6 +685,7 @@ async function start() {
     "Choose See 7 recommendations to check the publishers. Another 7 uses unseen stories from this set of sources. Changing the filters starts a new set. Choose Read to annotate a story, PDF ↓ to download directly or Original ↗ to visit the publisher. You can also paste a direct article link under Choose a story. Some sites require opening the article in Chrome and clicking Ugar’s Chance.";
   let data = {};
   try {
+    await account.start();
     data = await store.get(null);
   } catch {
     available = false;
@@ -688,7 +738,7 @@ async function start() {
     });
   else
     window.addEventListener("storage", (e) => {
-      if (e.key?.startsWith("readmark:story:")) refresh();
+      if (!account.signedIn && e.key?.startsWith("readmark:story:")) refresh();
     });
 }
 

@@ -7,3 +7,6 @@ dist/
 .local-key
 __pycache__/
 *.pyc
+
+data/
+*.sqlite*

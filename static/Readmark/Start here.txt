@@ -8,9 +8,10 @@ bir arada tut. Sunucuyu kapatmak için Terminal’de Control-C kullan.
 KELİMELERE NOT EKLE
 
 Try the editor ile örneği veya Read ile bir yazıyı aç. Type ile bir kelimeye
-tıklayıp Türkçe karşılığını yaz. Pen ile kelimeyi seçip açılan alana kalemle
-yazabilirsin. Enter veya Done ile okumaya dön. My words notlarını yazının
+tıklayıp Türkçe karşılığını yaz. Pen ile doğrudan kelimenin üstüne yaz. İki
+parmakla veya + ve − ile metni yakınlaştır. Enter veya Done ile okumaya dön. My words notlarını yazının
 adı ve alıntıyla birlikte gösterir. Continue reading kaldığın yeri açar.
+Bu yerel sürüm hesabına bağlanmaz. Web sürümünde oturum açabilirsin.
 My words içindeki Back up library ve Import backup ile yazıları, kalem
 çizimlerini ve notları başka bir tarayıcıya taşıyabilirsin.
 

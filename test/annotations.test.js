@@ -4,6 +4,7 @@ import {
   tokens,
   relocate,
   context,
+  sentenceAt,
   bounds,
   pathData,
 } from "../src/annotations.js";
@@ -72,4 +73,19 @@ test("backup import remaps IDs and validates notes", () => {
   assert.equal(records["place:" + records.lastRead].offset, 2);
   data.stories[0].notes[0].strokes = [[[540, 14]]];
   assert.throws(() => restoreBackup(data));
+});
+
+test("notebook shows exactly the containing sentence and highlights the selected occurrence", () => {
+  const sample =
+    "At the back of a small town library, a wooden box sits between two shelves. Each drawer has a label. One says beans.";
+  assert.equal(
+    context(sample, sample.indexOf("between"), "between"),
+    sample.split(". ")[0] + ".",
+  );
+  const text =
+    "Start. Dr. Reed found a seed and planted that seed. What happened?";
+  const { text: sentence, index } = sentenceAt(text, text.lastIndexOf("seed"));
+  assert.equal(sentence, "Dr. Reed found a seed and planted that seed.");
+  assert.equal(index, sentence.lastIndexOf("seed"));
+  assert.equal(sentenceAt(text, text.indexOf("What")).text, "What happened?");
 });

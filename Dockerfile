@@ -11,7 +11,11 @@ FROM node:24-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000
 COPY package.json server.js ./
-COPY src/publishers.js ./src/
+COPY backend ./backend
+RUN mkdir /data && chown node:node /data
+ENV DATABASE_PATH=/data/library.sqlite
+VOLUME ["/data"]
+COPY src/publishers.js src/annotations.js ./src/
 COPY --from=build /app/dist/web ./dist/web
 USER node
 EXPOSE 3000

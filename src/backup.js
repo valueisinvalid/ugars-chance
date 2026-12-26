@@ -1,4 +1,4 @@
-import { tokens } from "./annotations.js";
+import { tokens, validOriginalInk } from "./annotations.js";
 
 // Only accept known fields. Imported stories get fresh IDs, so a restore
 // cannot overwrite a newer local edit, even if both devices share a backup.
@@ -39,6 +39,9 @@ function noteData(note, article, words) {
     offset,
     id: "note:" + crypto.randomUUID(),
     strokes: note.strokes,
+    ...(validOriginalInk(note.ink)
+      ? { ink: note.ink, recognized: !!note.recognized }
+      : {}),
     meaning: string(note.meaning, 180),
     excerpt: string(note.excerpt, 750150),
     updated: Number.isFinite(note.updated) ? note.updated : Date.now(),
