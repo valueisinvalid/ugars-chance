@@ -14,4 +14,5 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run test:browser
-      - run: docker build -t ugars-chance .
+      - run: docker build -t ugars-chance:local .
+      - run: bash deploy/check.sh

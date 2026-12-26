@@ -1,3 +1,4 @@
+import { clientAddress, resend, verification } from "./verification.js";
 import { validOriginalInk } from "../src/annotations.js";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
@@ -84,7 +85,7 @@ async function read(req, max) {
 
 export function accounts(
   origin,
-  { file = ":memory:", recognize = myScript() } = {},
+  { file = ":memory:", recognize = myScript(), sendCode = resend() } = {},
 ) {
   if (file !== ":memory:")
     mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
@@ -94,6 +95,7 @@ export function accounts(
     PRAGMA busy_timeout=3000;
     PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT UNIQUE NOT NULL,salt TEXT NOT NULL,digest BLOB NOT NULL);
+    CREATE TABLE IF NOT EXISTS verified_emails(owner TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,email TEXT NOT NULL UNIQUE,verified_at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,owner TEXT REFERENCES users(id) ON DELETE CASCADE,expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS records(rev INTEGER PRIMARY KEY AUTOINCREMENT,owner TEXT REFERENCES users(id) ON DELETE CASCADE,k TEXT NOT NULL,payload TEXT, UNIQUE(owner,k));
     CREATE INDEX IF NOT EXISTS changes ON records(owner,rev);
@@ -125,15 +127,23 @@ export function accounts(
     );
   const attempts = new Map();
   let working = 0;
-  function rate(key, max) {
+  function rate(key, max, windowMs = 60000) {
     const now = Date.now();
     if (attempts.size > 5000)
       for (const [k, v] of attempts) if (v.end <= now) attempts.delete(k);
+    if (attempts.size > 6000 && !attempts.has(key))
+      error(429, "Please wait a minute.");
     if (!attempts.has(key) || attempts.get(key).end <= now)
-      attempts.set(key, { n: 0, end: now + 60000 });
+      attempts.set(key, { n: 0, end: now + windowMs });
     if (++attempts.get(key).n > max)
-      error(429, "Too many attempts. Please wait a minute.");
+      error(
+        429,
+        windowMs === 60000
+          ? "Too many attempts. Please wait a minute."
+          : "Daily email limit reached. Try again tomorrow.",
+      );
   }
+  const codes = verification(sendCode, rate);
   function sync(id, { since, edits }) {
     if (
       !Number.isSafeInteger(since) ||
@@ -195,31 +205,44 @@ export function accounts(
     );
     const user = session.get(token, Date.now());
     if (req.method === "GET" && req.url === "/api/session")
-      return { user: user ?? null, recognition: !!recognize };
+      return {
+        user: user ?? null,
+        recognition: !!recognize,
+        registration: !!sendCode,
+      };
     if (
       req.method !== "POST" ||
       req.headers.origin !== origin ||
       req.headers["content-type"] !== "application/json"
     )
       error(403, "Check the site address.");
+    if (req.url === "/api/email-code") {
+      const data = await read(req, 1024);
+      return codes.issue(data?.email, clientAddress(req));
+    }
     if (["/api/login", "/api/register"].includes(req.url)) {
-      const { username, password } = await read(req, 2048);
+      const { username, password, challenge, code } =
+        (await read(req, 2048)) || {};
+      const minimum = req.url === "/api/register" ? 15 : 12;
       const name =
         typeof username === "string" ? username.trim().toLowerCase() : "";
       if (
         !/^[a-z0-9_.-]{3,40}$/.test(name) ||
         typeof password !== "string" ||
-        password.length < 12 ||
+        password.length < minimum ||
         password.length > 256
       )
         error(
           400,
-          "Use a 3–40 character username and a password of at least 12 characters.",
+          "Use a 3–40 character username and a password of at least " +
+            minimum +
+            " characters.",
         );
-      rate("host:" + req.socket.remoteAddress, 40);
+      rate("host:" + clientAddress(req), 40);
       rate("name:" + name, 10);
       if (working >= 2) error(429, "Please try again shortly.");
       const signingUp = req.url === "/api/register";
+      const email = signingUp ? codes.check(challenge, code) : null;
       const account = find.get(name);
       const salt = account?.salt ?? randomBytes(16).toString("hex");
       let digest;
@@ -236,12 +259,25 @@ export function accounts(
       }
       const id = account?.id ?? randomUUID();
       if (signingUp) {
-        if (
-          !db
-            .prepare("INSERT OR IGNORE INTO users VALUES (?,?,?,?)")
-            .run(id, name, salt, digest).changes
-        )
-          error(409, "Username already in use.");
+        db.exec("BEGIN IMMEDIATE");
+        try {
+          if (
+            !db
+              .prepare("INSERT OR IGNORE INTO users VALUES (?,?,?,?)")
+              .run(id, name, salt, digest).changes ||
+            !db
+              .prepare("INSERT OR IGNORE INTO verified_emails VALUES (?,?,?)")
+              .run(id, email, Date.now()).changes
+          )
+            error(
+              409,
+              "Username or email already in use. Sign in or request a new code.",
+            );
+          db.exec("COMMIT");
+        } catch (err) {
+          db.exec("ROLLBACK");
+          throw err;
+        }
       } else if (!account || !timingSafeEqual(account.digest, digest))
         error(401, "Incorrect username or password.");
       const secret = randomBytes(32).toString("hex");

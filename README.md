@@ -2,6 +2,8 @@
 
 İngilizce bir yazı okurken kelimelerin üstüne Türkçe karşılıklarını yazabilir, kalemle not alabilir ve her kelimeyi geçtiği yazıyla birlikte saklayabilirsin.
 
+Ubuntu üzerinde Docker, Cloudflare Tunnel, otomatik güncelleme ve yedekler için [yayın kılavuzuna](deploy/README.md) bak.
+
 ## İlk çalışma
 
 1. **Try the editor** ile örneği aç. Kendi yazın için **Add text** ile metin yapıştır veya bir TXT dosyası seç. Desteklenen bir bağlantıyı ana sayfaya yapıştırıp **Read** düğmesine de basabilirsin.
@@ -16,7 +18,7 @@ Metin üzerinde iki parmağını açıp kapat veya **−** ve **+** düğmelerin
 
 ### Hesap ve cihazlar arası eşitleme
 
-1. Web sürümünde kişi simgesinden **Sign in → Create account** ile kullanıcı adı ve en az 12 karakterli parola belirle. Tarayıcıdaki misafir kitaplığını hesabına taşımak için taşıma seçeneğini açık bırak. Parola sıfırlama e-postası yoktur.
+1. Web sürümünde kişi simgesinden **Sign in → Create account** ile e-posta adresine kod iste. Son gelen 8 haneli kodu gir, bir kullanıcı adı ve en az 15 karakterli parola belirle. Kod 10 dakika geçerlidir ve beş hatalı denemede iptal olur. Tarayıcıdaki misafir kitaplığını hesabına taşımak için taşıma seçeneğini açık bırak. Parola sıfırlama e-postası yoktur.
 2. Diğer cihazda aynı HTTPS adresini aç, aynı hesapla **Sign in** seç. **Continue reading** veya **Resume draft** ile devam et. İki cihazın aynı sunucuya erişmesi gerekir. Her cihazın kendi localhost adresi farklı bir sunucudur.
 3. Açık sekme yazıları, notları, çizimleri, tercihleri, taslakları ve konumu otomatik gönderir. Diğer cihazdaki değişiklikleri dört saniyede bir ve sekme yeniden etkinleştiğinde alır. Hesapta **Synced** görünmesi işlemin tamamlandığını gösterir. Okuma sırasında diğer cihaz sayfayı zorla kaydırmaz. Güncel konum yazıyı yeniden açtığında kullanılır.
 4. Bağlantı kesildiğinde açık sayfadaki değişiklikler tarayıcıda sıraya girer. Bağlantı geri gelince gönderilir. Onaylanmamış değişiklikler varken tarayıcı verilerini temizleme. Aynı kaydı iki cihaz aynı anda değiştirirse sunucu önce kabul ettiği sürümü korur. Çakışan yerel yazı, taslak ve notlar hesap menüsünden JSON olarak indirilebilir.
@@ -43,6 +45,7 @@ Canlı yayıncı isteklerini aynı adresteki Node.js servisi karşılar. Alan ad
 | `PUBLIC_ORIGIN` | Sitenin tam HTTPS adresi, örneğin `https://oku.example.com` |
 | `PORT` | Platformun verdiği port, varsayılan `3000` |
 | `DATABASE_PATH` | Kalıcı diskte SQLite dosyası. Yerelde `data/library.sqlite`, Docker içinde `/data/library.sqlite` |
+| `RESEND_API_KEY` ve `MAIL_FROM` | Sunucu tarafında Resend gönderim anahtarı ve doğrulanmış gönderici. Eksikse yeni kayıtlar kapalıdır. |
 | Sağlık kontrolü | `GET /status` |
 
 Docker kullanan bir serviste deponun kökündeki `Dockerfile` ile tek bir uygulama örneği çalıştır. **Kalıcı diski `/data` yoluna bağla** ve `node` kullanıcısına yazma izni ver. Geçici disk üzerinde yeniden dağıtım kullanıcı kayıtlarını silebilir. Veritabanının düzenli SQLite yedeğini al. SQLite WAL kullanırken çalışan sistemin yalnızca ana dosyasını kopyalama. `PUBLIC_ORIGIN` değerini çalışma ortamında tanımla. Alan adı değişince bu değeri güncelle ve servisi yeniden başlat. Yerelde web sürümünü denemek için aşağıdaki komutlardan sonra [localhost:3000](http://localhost:3000/) adresini aç.
@@ -60,7 +63,7 @@ docker build -t ugars-chance .
 docker run --rm -v ugars-data:/data -p 127.0.0.1:3000:3000 -e PUBLIC_ORIGIN=http://localhost:3000 ugars-chance
 ```
 
-Sunucu yalnızca `dist/web` içindeki web dosyalarını sunar. Hesap kayıtlarını ve eşitlenen içeriği SQLite içinde saklar. Kayıt herkese açıktır. Genel yayında HTTPS, disk yedekleme ve ters proxy üzerinde kayıt ve tanıma isteklerine sınırlandırma yapılandır. Desteklenen yayıncılar için makale ve akış bağlantılarını alır. Akışları 15 dakika bellekte tutar. Her sunucu işlemi dakikada 180 istek ve aynı anda 12 yayıncı isteğiyle sınırlıdır. Yoğun kullanımda ön proxy üzerinde istemci bazlı sınırlandırma uygula. Yayıncının erişim vermediği yazıları **Add text** ile ekleyebilirsin.
+Sunucu yalnızca `dist/web` içindeki web dosyalarını sunar. Hesap kayıtlarını ve eşitlenen içeriği SQLite içinde saklar. Yeni hesaplar için e-posta doğrulaması gereklidir. Mevcut hesaplar kullanıcı adı ve parolayla giriş yapabilir. Genel yayında HTTPS, disk yedekleme ve ters proxy üzerinde kayıt ve tanıma isteklerine sınırlandırma yapılandır. Desteklenen yayıncılar için makale ve akış bağlantılarını alır. Akışları 15 dakika bellekte tutar. Her sunucu işlemi dakikada 180 istek ve aynı anda 12 yayıncı isteğiyle sınırlıdır. Yoğun kullanımda ön proxy üzerinde istemci bazlı sınırlandırma uygula. Yayıncının erişim vermediği yazıları **Add text** ile ekleyebilirsin.
 
 ## Yerel Mac sürümü
 

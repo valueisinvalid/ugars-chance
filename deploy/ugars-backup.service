@@ -1,0 +1,12 @@
+[Unit]
+Description=Back up and check the Ugar's Chance SQLite database
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ugars-chance
+ExecStart=/usr/bin/python3 /opt/ugars-chance/backup.py
+UMask=0077
+PrivateTmp=true
+ProtectHome=true
+NoNewPrivileges=true
+TimeoutStartSec=10min

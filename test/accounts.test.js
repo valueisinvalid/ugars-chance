@@ -5,14 +5,19 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "../server.js";
+import { verification, resend } from "../backend/verification.js";
 import { myScript } from "../backend/recognition.js";
 
 test("private SQLite libraries, durable sessions and stale sync", async (t) => {
   const dir = mkdtempSync(join(tmpdir(), "ugar-test-"));
   const origin = "https://test.example.com";
   let server, base;
+  const mail = new Map();
   const start = async () => {
-    server = createApp(origin, undefined, { file: join(dir, "test.sqlite") });
+    server = createApp(origin, undefined, {
+      file: join(dir, "test.sqlite"),
+      sendCode: async (email, code) => mail.set(email, code),
+    });
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
     base = "http://127.0.0.1:" + server.address().port;
@@ -42,11 +47,39 @@ test("private SQLite libraries, durable sessions and stale sync", async (t) => {
       .status,
     403,
   );
-  const a = await post("register", credentials);
+  assert.equal((await post("register", credentials)).status, 400);
+  const issue = async (email) => {
+    const reply = await post("email-code", { email });
+    assert.equal(reply.status, 200);
+    assert.equal(reply.cookie, undefined);
+    assert.deepEqual(Object.keys(reply.data), ["challenge"]);
+    return { ...reply.data, code: mail.get(email) };
+  };
+  const proof = await issue("reader@example.org");
+  assert.equal(
+    (await post("email-code", { email: "READER@example.org" })).status,
+    429,
+  );
+  const wrong = await post("register", {
+    ...credentials,
+    ...proof,
+    code: "wrong",
+  });
+  assert.equal(wrong.status, 400);
+  assert.equal(wrong.cookie, undefined);
+  const a = await post("register", { ...credentials, ...proof });
+  assert.equal(
+    (await post("register", { ...credentials, ...proof })).status,
+    400,
+  );
   assert.equal(a.status, 200);
   assert.match(a.header, /HttpOnly/);
   assert.match(a.header, /Secure/);
-  const b = await post("register", { ...credentials, username: "reader2" });
+  const b = await post("register", {
+    ...credentials,
+    username: "reader2",
+    ...(await issue("two@example.org")),
+  });
   const owner = a.data.user.id;
   const sync = (edits, cookie = a.cookie, id = owner) =>
     post("sync", { owner: id, since: 0, edits }, cookie);
@@ -102,4 +135,54 @@ test("MyScript transport is opt-in and sends Turkish ink only", async () => {
     ]),
     "çiçek",
   );
+});
+
+test("mail challenges expire, lock after five misses, and never fall back to unverified signup", async () => {
+  let now = 0,
+    code;
+  const service = verification(
+    async (_, c) => {
+      code = c;
+    },
+    () => {},
+    () => now,
+  );
+  const issue = async () =>
+    (await service.issue("me@example.org", "ip")).challenge;
+  const first = await issue();
+  for (let i = 0; i < 5; i++) assert.throws(() => service.check(first, "x"));
+  assert.throws(() => service.check(first, code));
+  const second = await issue();
+  now += 600001;
+  assert.throws(() => service.check(second, code));
+  const third = await issue();
+  const old = code;
+  const fourth = await issue();
+  assert.throws(() => service.check(third, old));
+  assert.equal(service.check(fourth, code), "me@example.org");
+  await assert.rejects(
+    verification(null, () => {}).issue("me@example.org", "ip"),
+    { status: 503 },
+  );
+  await assert.rejects(
+    verification(
+      async () => {
+        throw Error("provider");
+      },
+      () => {},
+    ).issue("me@example.org", "ip"),
+    { status: 503 },
+  );
+  assert.equal(resend({}), null);
+  let sent;
+  await resend(
+    { RESEND_API_KEY: "test", MAIL_FROM: "accounts@example.org" },
+    async (url, options) => {
+      assert.equal(url, "https://api.resend.com/emails");
+      sent = JSON.parse(options.body);
+      return new Response("{}");
+    },
+  )("me@example.org", "00002134");
+  assert.deepEqual(sent.to, ["me@example.org"]);
+  assert.match(sent.text, /00002134/);
 });

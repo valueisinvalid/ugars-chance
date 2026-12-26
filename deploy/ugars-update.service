@@ -1,0 +1,12 @@
+[Unit]
+Description=Update Ugar's Chance from a successful GitHub build
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/ugars-chance
+ExecStart=/bin/bash /opt/ugars-chance/update.sh
+TimeoutStartSec=15min
+UMask=0077

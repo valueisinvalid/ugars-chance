@@ -384,7 +384,11 @@ test("sync ink, reading progress, notes, drafts and deletions between devices", 
   });
   const origin = "http://127.0.0.1:" + port;
   const requests = [];
+  let emailCode;
   const server = createApp(origin, undefined, {
+    sendCode: async (_, code) => {
+      emailCode = code;
+    },
     recognize: async (strokes) => {
       requests.push(strokes);
       return "küçük";
@@ -413,7 +417,14 @@ test("sync ink, reading progress, notes, drafts and deletions between devices", 
   }
   const signIn = async (page, register = false) => {
     await page.click("#accountButton");
-    if (register) await page.click("#toggleAuth");
+    if (register) {
+      await page.click("#toggleAuth");
+      await page.fill("#authEmail", "test.reader@example.org");
+      await page.click("#authSubmit");
+      await page.waitForSelector("#authCode");
+      assert.match(emailCode, /^[0-9]{8}$/);
+      await page.fill("#authCode", emailCode);
+    }
     await page.fill("#authName", "test_reader");
     await page.fill("#authPassword", "test-only-pass-123456");
     await page.click("#authSubmit");

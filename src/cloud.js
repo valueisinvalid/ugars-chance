@@ -273,29 +273,92 @@ export function cloud(guest, changed) {
       await account.start();
       return;
     }
-    let signup = false;
-    $("toggleAuth").onclick = () => {
-      signup = !signup;
-      $("accountTitle").textContent = $("authSubmit").textContent = signup
-        ? "Create account"
-        : "Sign in";
+    let signup = false,
+      challenge,
+      busy = false;
+    function step(register, id) {
+      signup = register;
+      challenge = id;
+      const enteringEmail = signup && !id;
+      $("accountTitle").textContent = id
+        ? "Check your email"
+        : signup
+          ? "Create account"
+          : "Sign in";
+      $("authSubmit").textContent = id
+        ? "Verify & create"
+        : signup
+          ? "Send code"
+          : "Sign in";
       $("toggleAuth").textContent = signup
         ? "I already have an account"
         : "Create account";
+      $("emailStep").hidden = $("authEmail").disabled = !signup;
+      $("authEmail").readOnly = !!id;
+      $("codeStep").hidden = $("authCode").disabled = !id;
+      $("authCode").value = "";
+      $("changeEmail").hidden = $("resendCode").hidden = !id;
+      $("credentials").hidden =
+        $("authName").disabled =
+        $("authPassword").disabled =
+          enteringEmail;
+      $("authPassword").minLength = signup ? 15 : 12;
+      $("authPassword").placeholder = signup
+        ? "At least 15 characters"
+        : "At least 12 characters";
       $("authPassword").autocomplete = signup
         ? "new-password"
         : "current-password";
+      $("codeInfo").textContent = id
+        ? "Enter the code from your email within 10 minutes."
+        : session.registration
+          ? "We’ll send you a one-time code."
+          : "Registration is temporarily unavailable. Please try again later.";
       $("accountError").textContent = "";
-      $("moveGuest").hidden = !signup;
+      $("moveGuest").hidden = !id;
+      $("authSubmit").disabled = signup && !session.registration;
+      (id ? $("authCode") : signup ? $("authEmail") : $("authName")).focus();
+    }
+    $("accountPanel").addEventListener("close", () => {
+      $("authPassword").value = "";
+      $("authCode").value = "";
+    });
+    $("toggleAuth").onclick = () => {
+      $("authPassword").value = "";
+      step(!signup);
     };
-    $("authForm").onsubmit = async (e) => {
+    $("changeEmail").onclick = () => step(true);
+    $("resendCode").onclick = () => submit(true);
+    $("authForm").onsubmit = (e) => {
       e.preventDefault();
+      submit(false);
+    };
+    async function submit(resend) {
+      if (busy) return;
+      busy = true;
       $("accountError").textContent = "";
-      $("authSubmit").disabled = $("toggleAuth").disabled = true;
+      const controls = [
+        "authSubmit",
+        "toggleAuth",
+        "changeEmail",
+        "resendCode",
+      ];
+      for (const id of controls) $(id).disabled = true;
       try {
+        if (signup && (!challenge || resend)) {
+          const email = $("authEmail");
+          email.readOnly = true;
+          const data = await request("email-code", { email: email.value });
+          step(true, data.challenge);
+          if (resend)
+            $("codeInfo").textContent =
+              "New code sent. Use the latest email within 10 minutes.";
+          return;
+        }
         const data = await request(signup ? "register" : "login", {
           username: $("authName").value,
           password: $("authPassword").value,
+          ...(signup ? { challenge, code: $("authCode").value } : {}),
         });
         if (signup && $("moveData").checked) {
           const local = await guest.get(null);
@@ -310,9 +373,12 @@ export function cloud(guest, changed) {
         location.reload();
       } catch (error) {
         $("accountError").textContent = error.message;
-        $("authSubmit").disabled = $("toggleAuth").disabled = false;
+      } finally {
+        busy = false;
+        $("authEmail").readOnly = !!challenge;
+        for (const id of controls) $(id).disabled = false;
       }
-    };
+    }
   }
   async function recognize(strokes) {
     if (!canRead || !$("recognition").checked) return;
