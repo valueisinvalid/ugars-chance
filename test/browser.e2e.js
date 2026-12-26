@@ -77,6 +77,18 @@ test("reader, pen, notebook and draft recovery", async (t) => {
   assert.equal(await savedPath.getAttribute("d"), liveD);
   assert.deepEqual(await savedPath.boundingBox(), liveBox);
   await capture("direct");
+  await click("#articleNotes");
+  const preview = page.locator(".wordRow .inkPreview path");
+  await visible(".wordRow .inkPreview path");
+  assert.equal(await preview.getAttribute("d"), liveD);
+  const thickness = (path) =>
+    path.evaluate((p) => getComputedStyle(p).strokeWidth);
+  assert.equal(await thickness(preview), await thickness(savedPath));
+  const previewBox = await preview.boundingBox();
+  for (const key of ["width", "height"])
+    assert(Math.abs(previewBox[key] - liveBox[key]) < 0.1);
+  await capture("preview");
+  await click("#wordsPanel .close");
   const shape = async () =>
     page.evaluate(() => {
       const body = document.getElementById("body"),
@@ -174,6 +186,7 @@ test("reader, pen, notebook and draft recovery", async (t) => {
     });
   };
   await pan(710, 520);
+  assert.equal(await page.locator("#annotation").isVisible(), false);
   const pageView = page.locator("#pageView");
   assert(await pageView.evaluate((node) => node.scrollLeft > 130));
   const last = page

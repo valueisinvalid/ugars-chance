@@ -16,6 +16,16 @@ export function handwriting(strokes) {
   return svg;
 }
 
+// Use the same path data and pen width as the live overlay. The pad copy
+// has rounded coordinates and a different scale for recognition.
+export function preview(note) {
+  if (!note.ink?.length) return handwriting(note.strokes);
+  const svg = handwriting(note.ink);
+  svg.classList.add("inkPreview");
+  svg.style.width = svg.viewBox.baseVal.width + "px";
+  return svg;
+}
+
 export function penPad(svg, undo, clear, changed) {
   let strokes = [],
     active,

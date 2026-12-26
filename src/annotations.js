@@ -81,10 +81,10 @@ export function pathData(points) {
 }
 
 export function bounds(strokes) {
-  let left = 480,
-    right = 0,
-    top = 144,
-    bottom = 0;
+  let left = Infinity,
+    right = -Infinity,
+    top = Infinity,
+    bottom = -Infinity;
   for (const line of strokes)
     for (const [x, y] of line) {
       left = Math.min(left, x);

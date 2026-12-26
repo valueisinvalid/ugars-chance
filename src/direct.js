@@ -1,6 +1,6 @@
 import { pathData } from "./annotations.js";
 
-// Fit a whole word (including dots and accents) to the existing notebook format.
+// The large writing pad and recognition service expect a 480 × 144 grid.
 export function fitInk(lines) {
   let left = Infinity,
     top = Infinity,
@@ -31,7 +31,6 @@ export function directInk(body, undo, { save, commit, restore }) {
     stroke,
     timer,
     frame,
-    touch,
     stopTouch = 0;
   const history = [];
   function target(e) {
@@ -75,8 +74,10 @@ export function directInk(body, undo, { save, commit, restore }) {
     stroke.path.setAttribute("d", pathData(stroke.points));
   }
   function point(e) {
-    const x = Math.round((e.clientX - stroke.rect.left) / stroke.scale),
-      y = Math.round((e.clientY - stroke.rect.top) / stroke.scale);
+    // Whole CSS pixels produce stair steps when writing while zoomed in.
+    const x =
+        Math.round(((e.clientX - stroke.rect.left) * 64) / stroke.scale) / 64,
+      y = Math.round(((e.clientY - stroke.rect.top) * 64) / stroke.scale) / 64;
     if (
       stroke.points.length === 1 &&
       Math.hypot(x - stroke.points[0][0], y - stroke.points[0][1]) > 180
@@ -94,12 +95,7 @@ export function directInk(body, undo, { save, commit, restore }) {
       e.button !== 0
     )
       return;
-    if (e.pointerType === "touch") {
-      if (Date.now() > stopTouch)
-        touch = { id: e.pointerId, y: e.clientY, drag: false };
-      return;
-    }
-    touch = null;
+    if (e.pointerType === "touch") return;
     if (e.pointerType === "pen") stopTouch = Date.now() + 500;
     const node = target(e);
     if (!node) return;
@@ -136,8 +132,6 @@ export function directInk(body, undo, { save, commit, restore }) {
     point(e);
   }
   function move(e) {
-    if (e.pointerId === touch?.id && Math.abs(touch.y - e.clientY) > 4)
-      touch.drag = true;
     if (stroke?.id !== e.pointerId) return;
     const points = e.getCoalescedEvents?.();
     // Some browser shells batch hover positions from before the tip landed.
@@ -153,6 +147,7 @@ export function directInk(body, undo, { save, commit, restore }) {
   }
   function end(e) {
     if (!stroke || (e && stroke.id !== e.pointerId)) return;
+    if (e?.pointerType === "pen") stopTouch = Date.now() + 500;
     if (e?.type === "pointerup") point(e);
     cancelAnimationFrame(frame);
     draw();
@@ -194,10 +189,7 @@ export function directInk(body, undo, { save, commit, restore }) {
     "click",
     (event) => {
       if (!body.classList.contains("freehand") || !event.detail) return;
-      if (!touch || touch.drag || Date.now() < stopTouch)
-        event.stopImmediatePropagation();
-      else finish();
-      touch = null;
+      event.stopImmediatePropagation();
     },
     true,
   );
@@ -219,6 +211,9 @@ export function directInk(body, undo, { save, commit, restore }) {
     reset,
     get drawing() {
       return !!stroke;
+    },
+    get canTap() {
+      return !stroke && Date.now() > stopTouch;
     },
     get busy() {
       return !!group;

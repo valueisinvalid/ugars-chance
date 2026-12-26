@@ -1,7 +1,7 @@
 import { readerZoom } from "./zoom.js";
 import { directInk, fitInk } from "./direct.js";
 import { tokens, context, relocate, sentenceAt } from "./annotations.js";
-import { handwriting, penPad } from "./ink.js";
+import { handwriting, penPad, preview } from "./ink.js";
 
 const $ = (id) => document.getElementById(id);
 const body = $("body"),
@@ -129,6 +129,9 @@ export function createStudy({
   const zoom = readerZoom(body, {
     drawing: () => direct.drawing,
     onMove: position,
+    onTap(node) {
+      if (pen && direct.canTap) select(node, true);
+    },
   });
 
   function load(data, replace = false) {
@@ -258,7 +261,7 @@ export function createStudy({
       label.classList.add("pinned");
       if (note.meaning && !note.recognized) label.classList.add("manual");
     }
-    if (note.strokes.length) label.append(handwriting(note.strokes));
+    if (note.strokes.length) label.append(preview(note));
     if (note.meaning) label.append(element("span", note.meaning));
     node.append(label);
   }
@@ -515,7 +518,7 @@ export function createStudy({
       row.className = "story wordRow";
       const pair = element("strong", note.word);
       if (note.meaning) pair.append(element("span", note.meaning));
-      if (note.strokes.length) pair.append(handwriting(note.strokes));
+      if (note.strokes.length) pair.append(preview(note));
       const line = element("small", "");
       line.className = "sentence";
       if (

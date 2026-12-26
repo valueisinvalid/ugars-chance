@@ -1,6 +1,6 @@
 // The unscaled text column owns line breaks and ink coordinates. Only its
 // outer viewport changes with magnification.
-export function readerZoom(body, { drawing, onMove }) {
+export function readerZoom(body, { drawing, onMove, onTap }) {
   const view = document.getElementById("pageView"),
     sheet = document.getElementById("pageExtent");
   const minus = document.getElementById("zoomOut"),
@@ -114,7 +114,7 @@ export function readerZoom(body, { drawing, onMove }) {
     "pointerdown",
     (e) => {
       cancelAnimationFrame(momentum);
-      blockClick = false;
+      if (!fingers.size) blockClick = false;
       if (
         e.pointerType === "mouse" &&
         (scale > 1 || body.classList.contains("freehand")) &&
@@ -127,7 +127,11 @@ export function readerZoom(body, { drawing, onMove }) {
       }
       if (e.pointerType !== "touch" || drawing()) return;
       velocity = 0;
-      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      fingers.set(e.pointerId, {
+        x: e.clientX,
+        y: e.clientY,
+        token: e.target.closest(".token"),
+      });
       if (fingers.size === 2) {
         const { x, y, d } = pair();
         gesture = { anchor: anchor(x, y), scale, d };
@@ -169,7 +173,17 @@ export function readerZoom(body, { drawing, onMove }) {
   );
   function end(e) {
     if (drag?.id === e.pointerId) drag = null;
-    if (!fingers.delete(e.pointerId)) return;
+    const finger = fingers.get(e.pointerId);
+    if (!finger) return;
+    fingers.delete(e.pointerId);
+    // Some browsers suppress the compatibility click following a pan.
+    if (
+      e.type === "pointerup" &&
+      !blockClick &&
+      finger.token &&
+      Math.hypot(finger.x - e.clientX, finger.y - e.clientY) < 5
+    )
+      onTap(finger.token);
     if (fingers.size < 2) gesture = null;
     if (!fingers.size && blockClick && performance.now() - lastMove < 60)
       coast();

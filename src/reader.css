@@ -1690,8 +1690,16 @@ button.articleLink::after {
   border-bottom: 1px solid #9a86d1;
   margin-bottom: 3px;
 }
-/* Freehand paths always use unscaled coordinates relative to the word.
-   The fitted copy is for the notebook, Type mode and recognition only. */
+/* Keep the paths in the word's coordinate system, even in the notebook. */
+.gloss .inkPreview,
+.wordRow .inkPreview {
+  height: auto;
+  max-height: 52px;
+  max-width: 100%;
+}
+.wordRow .inkPreview {
+  max-height: 68px;
+}
 .originalInk,
 .freehand .gloss.pinned:not(.manual),
 .freehand .gloss.pinned svg {
@@ -1706,6 +1714,11 @@ button.articleLink::after {
   text-underline-offset: 3px;
 }
 .freehand .writing,
+.freehand .originalInk,
+.inkPreview {
+  stroke-width: 2.25;
+}
+.freehand .writing,
 .freehand .originalInk {
   display: block;
   position: absolute;
@@ -1715,7 +1728,6 @@ button.articleLink::after {
   height: 1px;
   pointer-events: none;
   overflow: visible;
-  stroke-width: 2.25;
   z-index: 1;
 }
 .quiz .originalInk {

@@ -38,6 +38,15 @@ test("stroke geometry keeps dots and crops empty space", () => {
     [90, 30],
   ];
   assert.deepEqual(bounds([points]), [3, 8, 93, 38]);
+  assert.deepEqual(
+    bounds([
+      [
+        [-12.5, -9],
+        [-8, -3.25],
+      ],
+    ]),
+    [-18.5, -15, 16.5, 17.75],
+  );
   assert.equal(pathData([[9, 9]]), "M9 9L9 9");
   assert.match(pathData(points), /^M9 14Q.*L90 30$/);
 });
