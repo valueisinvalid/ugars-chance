@@ -10,7 +10,22 @@ function nativePrint(print) {
   )
     print();
 }
-export function exportPDF(item, filename, print = () => window.print()) {
+// The web build loads the PDF engine only when a download is requested.
+let loading;
+function loadPDF() {
+  if (window.pdfMake) return;
+  return (loading ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "pdf.js";
+    script.onload = resolve;
+    script.onerror = () => {
+      loading = null;
+      reject(Error("Could not load PDF tools."));
+    };
+    document.head.append(script);
+  }));
+}
+export async function exportPDF(item, filename, print = () => window.print()) {
   const { title, author, url, source, text } = item;
   const all = [title, author, url, source, text]
     .filter(Boolean)
@@ -19,6 +34,7 @@ export function exportPDF(item, filename, print = () => window.print()) {
   for (const c of all)
     if (!supported.has(c) && !/[\s\u00ad\u200b]/u.test(c))
       return nativePrint(print);
+  await loadPDF();
   const clean = (s) =>
     (s || "")
       .normalize("NFC")

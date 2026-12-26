@@ -1,3 +1,5 @@
+import { restoreBackup } from "./backup.js";
+import { createStudy } from "./study.js";
 import { publisherMark } from "./marks.js";
 import {
   getArticle,
@@ -22,13 +24,64 @@ const store = ext
         return result;
       },
       async set(values) {
-        for (const [k, v] of Object.entries(values))
-          localStorage.setItem("readmark:" + k, JSON.stringify(v));
+        const previous = new Map();
+        try {
+          for (const [k, v] of Object.entries(values)) {
+            const key = "readmark:" + k;
+            previous.set(key, localStorage.getItem(key));
+            localStorage.setItem(key, JSON.stringify(v));
+          }
+        } catch (error) {
+          for (const [key, value] of [...previous].reverse()) {
+            if (value === null) localStorage.removeItem(key);
+            else localStorage.setItem(key, value);
+          }
+          throw error;
+        }
       },
       async remove(k) {
         localStorage.removeItem("readmark:" + k);
       },
     };
+const study = createStudy({
+  store,
+  library: () => library,
+  open: openStory,
+  notice,
+  toast,
+});
+const drafts = new Map();
+let draftTimer;
+function openStory(item) {
+  desk = false;
+  render(item.id);
+}
+function recent() {
+  const box = $("recent");
+  box.replaceChildren();
+  const item = library.find((a) => a.id === study.last);
+  function add(label, title, action) {
+    const button = el("button", "");
+    button.append(el("span", label), el("strong", title), el("b", "→"));
+    button.onclick = action;
+    box.append(button);
+  }
+  for (const [key, draft] of drafts) {
+    const story = library.find((a) => "draft:" + a.id === key);
+    if (story || key === "draft:new")
+      add(
+        "Resume draft",
+        draft.title || draft.text.slice(0, 60) || "Untitled",
+        () => openEditor(story),
+      );
+  }
+  if (item) add("Continue reading", item.title, () => openStory(item));
+  if (!library.length && !drafts.size)
+    add("Try the editor", "The library that lends out seeds", () =>
+      $("sample").click(),
+    );
+  box.hidden = !box.children.length;
+}
 const presets = {
   words: "any",
   grade: "any",
@@ -101,6 +154,7 @@ function apply(mode) {
   update();
 }
 function render(force) {
+  const wasHidden = $("reader").hidden;
   const search = $("search").value.trim().toLowerCase();
   let hits = library.filter(
     (a) =>
@@ -202,25 +256,28 @@ function render(force) {
       el("strong", item.title),
       el("small", fmt(m.words) + " words  ·  Grade " + m.grade.toFixed(1)),
     );
+    const n = study.currentNotes(item.id).length;
+    if (n) b.append(el("small", n + (n === 1 ? " note" : " notes")));
     if (matches(m, filters) && !matches(m, { ...filters, flex: false }))
       b.append(el("span", "Close match"));
     b.onclick = () => {
       $("library").close();
-      desk = false;
-      render(item.id);
-      $("reader").scrollIntoView({ block: "start" });
+      openStory(item);
     };
     $("list").append(b);
   }
+  if (!wasHidden && (desk || selected !== chosen)) study.leave();
   $("reader").hidden = desk || !chosen;
   if (desk) {
+    recent();
     document.title = "Ugar’s Chance · Choose a story";
     return;
   }
   document.title = chosen.title + " · Ugar’s Chance";
-  if (chosen !== selected) {
+  if (chosen !== selected || wasHidden) {
     selected = chosen;
-    if (chosen) read(chosen);
+    read(chosen);
+    study.restore();
   }
 }
 function read(a) {
@@ -257,22 +314,11 @@ function read(a) {
       highlight = highlight === word ? "" : word;
       for (const t of $("terms").children)
         t.setAttribute("aria-pressed", String(t.textContent === highlight));
-      drawBody(a.text);
+      study.highlight(highlight);
     };
     $("terms").append(b);
   }
-  drawBody(a.text);
-}
-function drawBody(text) {
-  $("body").replaceChildren();
-  for (const line of text.split(/\n\s*\n/)) {
-    const p = el("p", "");
-    if (highlight) {
-      const parts = line.split(new RegExp("\\b(" + highlight + ")\\b", "ig"));
-      parts.forEach((s, i) => p.append(i % 2 ? el("mark", s) : s));
-    } else p.textContent = line;
-    $("body").append(p);
-  }
+  study.draw(a);
 }
 function preview() {
   const text = $("content").value.trim();
@@ -281,26 +327,78 @@ function preview() {
     ? fmt(m.words) + " words · Grade " + m.grade.toFixed(1)
     : "";
 }
+function draftKey() {
+  return "draft:" + (editing?.id || "new");
+}
+function saveDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = null;
+  const key = draftKey();
+  const draft = {
+    title: $("headline").value,
+    url: $("url").value,
+    text: $("content").value,
+  };
+  drafts.set(key, draft);
+  $("draftInfo").hidden = false;
+  $("draftStatus").textContent = "Draft saved on this device";
+  store.set({ [key]: draft }).catch(() => {
+    $("draftStatus").textContent =
+      "Draft not saved. Storage full or unavailable.";
+  });
+}
+function flushDraft() {
+  if (draftTimer) saveDraft();
+}
+function queueDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(saveDraft, 250);
+}
+$("entry").oninput = queueDraft;
+$("editor").addEventListener("close", () => {
+  flushDraft();
+  recent();
+});
+window.addEventListener("pagehide", flushDraft);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) flushDraft();
+});
+function discardDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = null;
+  const key = draftKey();
+  drafts.delete(key);
+  store.remove(key).catch(() => notice("Could not remove the saved draft."));
+}
+$("discard").onclick = () => {
+  if (!confirm("Discard the unsaved changes to this text?")) return;
+  discardDraft();
+  $("editor").close();
+};
 function openEditor(item) {
   editing = item;
   $("formtitle").textContent = item ? "Edit article" : "Add text";
-  $("headline").value = item?.title || "";
-  $("url").value = item?.url || "";
-  $("content").value = item?.text || "";
+  const draft = drafts.get(draftKey());
+  $("draftInfo").hidden = !draft;
+  $("draftStatus").textContent = draft ? "Draft restored" : "";
+  $("headline").value = draft?.title ?? item?.title ?? "";
+  $("url").value = draft?.url ?? item?.url ?? "";
+  $("content").value = draft?.text ?? item?.text ?? "";
   $("content").setCustomValidity("");
   $("save").textContent = item ? "Save changes" : "Save article";
   $("editor").showModal();
   $("content").focus();
   preview();
 }
-async function save(item, stay = false) {
+async function save(item, stay = false, changes = {}) {
   const { metrics, ...raw } = item;
   let stored = available;
   try {
-    await store.set({ [item.id]: raw });
+    await store.set({ [item.id]: raw, ...changes });
   } catch {
     stored = false;
   }
+  study.load(changes);
   library = [item, ...library.filter((a) => a.id !== item.id)];
   desk = stay;
   render(item.id);
@@ -309,7 +407,7 @@ async function save(item, stay = false) {
       ? ""
       : "Storage is unavailable or full. This change is only in the current tab. Download a copy before leaving.",
   );
-  if (!stay) $("reader").scrollIntoView({ block: "start" });
+  return stored;
 }
 $("entry").onsubmit = async (e) => {
   e.preventDefault();
@@ -335,8 +433,11 @@ $("entry").onsubmit = async (e) => {
       $("headline").value.trim() ||
       text.split(/\s+/).slice(0, 9).join(" ").slice(0, 120),
   };
+  const changes =
+    editing && editing.text !== text ? study.edited(editing, text) : {};
+  flushDraft();
+  if (await save(item, false, changes)) discardDraft();
   $("editor").close();
-  await save(item);
 };
 $("content").oninput = () => {
   clearTimeout(liveTimer);
@@ -354,6 +455,7 @@ $("file").onchange = async () => {
   }
   const data = await file.text();
   $("content").value = data;
+  queueDraft();
   $("content").setCustomValidity("");
   if (!$("headline").value)
     $("headline").value = file.name.replace(/\.txt$/i, "");
@@ -421,21 +523,95 @@ function download(a, file, suffix) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
+$("exportData").onclick = () => {
+  const stories = library.map(({ metrics, ...story }) => ({
+    story,
+    notes: study.currentNotes(story.id),
+    place: study.place(story.id),
+    pending: drafts.get("draft:" + story.id),
+    current: study.last === story.id,
+  }));
+  const data = {
+    format: "ugars-chance-1",
+    stories,
+    draft: drafts.get("draft:new"),
+  };
+  download(
+    { title: "Ugars Chance " + new Date().toISOString().slice(0, 10) },
+    new Blob([JSON.stringify(data)], { type: "application/json" }),
+    ".json",
+  );
+};
+$("importData").onclick = () => $("backupFile").click();
+$("backupFile").onchange = async () => {
+  const file = $("backupFile").files[0];
+  $("backupFile").value = "";
+  if (!file) return;
+  const status = $("backupInfo");
+  let records;
+  try {
+    if (file.size > 32000000) throw Error();
+    records = restoreBackup(JSON.parse(await file.text()));
+  } catch {
+    status.textContent =
+      "Choose a valid Ugar’s Chance JSON backup under 32 MB.";
+    return;
+  }
+  const stories = Object.keys(records).filter((k) => k.startsWith("story:"));
+  if (drafts.has("draft:new") && records["draft:new"]) {
+    status.textContent =
+      "Save or discard your current Add text draft before importing another draft.";
+    return;
+  }
+  if (
+    !confirm(
+      "Import " +
+        stories.length +
+        " stories and their notes as new copies? Existing stories will stay unchanged.",
+    )
+  )
+    return;
+  try {
+    await store.set(records);
+  } catch {
+    status.textContent =
+      "Not enough storage for the backup. Free up space and retry.";
+    return;
+  }
+  showDesk();
+  study.load(records);
+  for (const [k, v] of Object.entries(records))
+    if (k.startsWith("draft:")) drafts.set(k, v);
+  library.push(...stories.map((k) => records[k]));
+  $("wordsPanel").close();
+  render();
+  toast("Backup imported");
+};
 $("edit").onclick = () => openEditor(selected);
 $("remove").onclick = () => {
-  $("delname").textContent = selected.title;
+  const count = study.currentNotes(selected.id).length;
+  $("delname").textContent =
+    selected.title +
+    (count ? " · This also deletes " + count + " saved word notes." : "");
   $("confirm").showModal();
 };
 $("delete").onclick = async () => {
   $("confirm").close();
   const id = selected.id;
   try {
+    study.leave();
     await store.remove(id);
+    await study.remove(id);
+    drafts.delete("draft:" + id);
+    await store.remove("draft:" + id);
   } catch {
+    study.draw(selected);
     notice("Unable to delete from browser storage.");
     return;
   }
   library = library.filter((a) => a.id !== id);
+  desk = true;
+  selected = null;
   render();
   toast("Article deleted");
 };
@@ -457,7 +633,7 @@ for (const k of Object.keys(presets)) {
 }
 async function start() {
   $("how").textContent =
-    "Choose See 7 recommendations to check the publishers. Another 7 uses unseen stories from this set of sources. Changing the filters starts a new set. Choose PDF ↓ to download directly or Original ↗ to visit the publisher. Or paste a direct article link under Choose a story and select Create PDF. For live requests, run Start Ugar's Chance.command or use the Chrome extension. Some sites require opening the article in Chrome and clicking Ugar’s Chance.";
+    "Choose See 7 recommendations to check the publishers. Another 7 uses unseen stories from this set of sources. Changing the filters starts a new set. Choose Read to annotate a story, PDF ↓ to download directly or Original ↗ to visit the publisher. You can also paste a direct article link under Choose a story. Some sites require opening the article in Chrome and clicking Ugar’s Chance.";
   let data = {};
   try {
     data = await store.get(null);
@@ -470,6 +646,9 @@ async function start() {
   library = Object.entries(data)
     .filter(([k]) => k.startsWith("story:"))
     .map(([, v]) => v);
+  study.load(data);
+  for (const [k, v] of Object.entries(data))
+    if (k.startsWith("draft:")) drafts.set(k, v);
   filters = { ...presets, ...data.preferences };
   sync();
   let hash = "";
@@ -488,9 +667,11 @@ async function start() {
   render(hash);
   // Keep open readers current when another tab adds or removes an article.
   const refresh = async () => {
-    if (document.querySelector("dialog[open]")) return;
+    if (document.querySelector("dialog[open]") || !$("annotation").hidden)
+      return;
     try {
       const updated = await store.get(null);
+      study.load(updated, true);
       library = Object.entries(updated)
         .filter(([k]) => k.startsWith("story:"))
         .map(([, v]) => v);
@@ -537,7 +718,7 @@ function feedback(msg, url) {
 async function loadLink(input, convert) {
   if (busy) return;
   busy = true;
-  $("convert").disabled = true;
+  $("openLink").disabled = $("convert").disabled = true;
   const raw = input.trim();
   let url;
   feedback("Retrieving the selected article…");
@@ -563,9 +744,7 @@ async function loadLink(input, convert) {
     const quick = convert === "quick";
     if (!same) await save(use, quick);
     else if (!quick) {
-      desk = false;
-      render(use.id);
-      $("reader").scrollIntoView({ block: "start" });
+      openStory(use);
     }
     if (quick) {
       await exportPDF(
@@ -597,7 +776,7 @@ async function loadLink(input, convert) {
     $("linkmessage").scrollIntoView({ block: "nearest" });
   } finally {
     busy = false;
-    $("convert").disabled = false;
+    $("openLink").disabled = $("convert").disabled = false;
   }
 }
 function rerank() {
@@ -716,7 +895,9 @@ function displayPicks() {
         pdf.textContent = "PDF ↓";
       }
     };
-    actions.append(original);
+    const readButton = el("button", "Read");
+    readButton.onclick = () => loadLink(a.url, false);
+    actions.append(readButton, original);
     actions.append(pdf);
     card.append(pos, copy, actions);
     $("cards").append(card);
@@ -757,7 +938,7 @@ async function recommend() {
     feedback(
       ext
         ? "Showing archived listings. Check your network and reload the extension."
-        : "Using archived listings. Open Start Ugar's Chance.command to enable live recommendations and link downloads.",
+        : "Showing archived listings. Live sources are unavailable. Try again or use Add text.",
     );
   else feedback("");
   if (!pool.length) {
@@ -776,10 +957,13 @@ async function recommend() {
 }
 $("linkform").onsubmit = (e) => {
   e.preventDefault();
-  loadLink($("link").value, true);
+  loadLink($("link").value, e.submitter === $("convert"));
 };
 $("home").onclick = $("choose").onclick = showDesk;
-$("saved").onclick = () => $("library").showModal();
+$("saved").onclick = () => {
+  render();
+  $("library").showModal();
+};
 $("listfilter").onclick = $("custom").onclick = () => $("options").showModal();
 $("listclear").onclick = () => apply("any");
 $("any").onclick = () => apply("any");

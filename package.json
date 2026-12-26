@@ -6,7 +6,10 @@
   "scripts": {
     "build": "node build.cjs",
     "test": "node --test test/*.test.js",
-    "start": "npm run build && python3 dist/Readmark/reader_server.py --open"
+    "start": "npm run build && python3 dist/Readmark/reader_server.py --open",
+    "serve": "node server.js",
+    "test:browser": "npm run build && node --test test/browser.e2e.js",
+    "pretest": "npm run build"
   },
   "engines": {
     "node": ">=20"
@@ -23,6 +26,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "playwright": "1.62.1",
     "prettier": "3.9.5"
   }
 }

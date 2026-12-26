@@ -39,15 +39,18 @@ async function request(url) {
         ? {}
         : {
             method: "POST",
-            headers: { "Content-Type": "application/json", "X-Readmark": key },
+            headers: {
+              "Content-Type": "application/json",
+              ...(key ? { "X-Readmark": key } : {}),
+            },
             body: JSON.stringify({ url }),
           }),
     });
   } catch (e) {
     if (e.name === "TimeoutError") throw Error("Timed out");
     throw Error(
-      extension
-        ? "Could not reach publisher"
+      !key || extension
+        ? "Could not reach the article service. Try again or use Add text."
         : "Start Ugar's Chance.command on your Mac, then try again.",
     );
   }

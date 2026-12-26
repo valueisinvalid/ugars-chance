@@ -1,0 +1,7 @@
+*
+!package.json
+!package-lock.json
+!build.cjs
+!src
+!static
+!server.js

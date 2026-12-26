@@ -95,3 +95,29 @@ write(
     () => "<script>" + pdf.replace(/<\/script/gi, "<\\/script") + "</script>",
   ),
 );
+
+// The hosted bundle must never contain the private loopback helper key.
+const web = "dist/web/";
+fs.mkdirSync(web, { recursive: true });
+for (const asset of [
+  "LICENSES.txt",
+  "reader.css",
+  "pdf.js",
+  "icon32.png",
+  "icon128.png",
+])
+  fs.copyFileSync(out + asset, web + asset);
+write(
+  web + "index.html",
+  read("src/reader.html").replace('<script src="pdf.js"></script>', ""),
+);
+esbuild.buildSync({
+  entryPoints: ["src/app.js"],
+  define: { __READMARK_LOCAL_KEY__: "null" },
+  bundle: true,
+  minify: true,
+  format: "iife",
+  target: ["chrome115", "safari16.4", "firefox115"],
+  outfile: web + "reader.js",
+  charset: "utf8",
+});

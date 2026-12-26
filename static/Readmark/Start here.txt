@@ -5,6 +5,15 @@ Terminal penceresini açık bırak. Yeniden açmak için aynı dosyaya çift tı
 Readmark klasörünü, Ugar's Chance.html ve Start Ugar's Chance.command dosyalarını
 bir arada tut. Sunucuyu kapatmak için Terminal’de Control-C kullan.
 
+KELİMELERE NOT EKLE
+
+Try the editor ile örneği veya Read ile bir yazıyı aç. Type ile bir kelimeye
+tıklayıp Türkçe karşılığını yaz. Pen ile kelimeyi seçip açılan alana kalemle
+yazabilirsin. Enter veya Done ile okumaya dön. My words notlarını yazının
+adı ve alıntıyla birlikte gösterir. Continue reading kaldığın yeri açar.
+My words içindeki Back up library ve Import backup ile yazıları, kalem
+çizimlerini ve notları başka bir tarayıcıya taşıyabilirsin.
+
 ÖNERİ AL
 
 1. Choose a story ekranında istersen kelime sayısını ve İngilizce okuma
