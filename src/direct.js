@@ -1,5 +1,42 @@
 import { pathData } from "./annotations.js";
 
+// Grow the separating space, never the word under the pen. The browser
+// discards that space at a line break, so wrapped lines stay flush left.
+function spaceAfter(word) {
+  if (!word?.classList?.contains("token")) return;
+  let gap = word.nextSibling;
+  if (!gap || !/[ \t]/.test(gap.textContent) || gap.textContent.includes("\n"))
+    return;
+  const next = gap.nextSibling;
+  if (!next?.classList?.contains("token")) return;
+  let right = -Infinity;
+  for (const svg of word.querySelectorAll(".originalInk, .writing")) {
+    const box = svg.getBBox();
+    right = Math.max(right, box.x + box.width);
+  }
+  const left = next.querySelector(".originalInk")?.getBBox().x ?? 0;
+  const extra = Math.max(
+    0,
+    Math.ceil(right - word.offsetWidth - Math.min(0, left) + 2),
+  );
+  if (gap.nodeType === Node.TEXT_NODE) {
+    if (!extra) return;
+    const span = document.createElement("span");
+    gap.replaceWith(span);
+    span.className = "inkGap";
+    span.append(gap);
+    gap = span;
+  }
+  if (!extra) gap.replaceWith(gap.firstChild);
+  else gap.style.setProperty("--extra", extra + "px");
+}
+
+export function spaceInk(word) {
+  if (!word.closest(".freehand")) return;
+  spaceAfter(word.previousSibling?.previousSibling);
+  spaceAfter(word);
+}
+
 // The large writing pad and recognition service expect a 480 × 144 grid.
 export function fitInk(lines) {
   let left = Infinity,
@@ -41,7 +78,7 @@ export function directInk(body, undo, { save, commit, restore }) {
     // Spaces and punctuation can be the first point of a handwritten word.
     let nearest,
       distance = Infinity;
-    for (const node of p.children) {
+    for (const node of p.querySelectorAll(".token")) {
       const box = node.getBoundingClientRect();
       if (e.clientY < box.top || e.clientY > box.bottom) continue;
       const d = Math.max(box.left - e.clientX, e.clientX - box.right, 0);
@@ -72,6 +109,7 @@ export function directInk(body, undo, { save, commit, restore }) {
   function draw() {
     frame = null;
     stroke.path.setAttribute("d", pathData(stroke.points));
+    spaceAfter(group.token);
   }
   function point(e) {
     // Whole CSS pixels produce stair steps when writing while zoomed in.
@@ -107,7 +145,10 @@ export function directInk(body, undo, { save, commit, restore }) {
       y = (e.clientY - box.top) / scale;
     if (
       group &&
-      (Math.abs(y - group.y) > 47 ||
+      ((node !== group.token &&
+        e.target.closest(".token") &&
+        (x > group.right + 6 || x < group.left - 6)) ||
+        Math.abs(y - group.y) > 47 ||
         x < group.left - 22 ||
         x > group.right + 40)
     )
@@ -179,6 +220,7 @@ export function directInk(body, undo, { save, commit, restore }) {
       if (!group.lines.length) finish();
     }
     restore(previous);
+    if (group) spaceAfter(group.token);
     undo.disabled = !history.length;
   };
   body.addEventListener("pointerdown", start);

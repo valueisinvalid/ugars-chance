@@ -117,6 +117,47 @@ test("reader, pen, notebook and draft recovery", async (t) => {
     );
     return current.scale;
   }
+  // The gap must grow under a moving pen without moving the pen's anchor.
+  const neighbor = page
+    .locator(".token")
+    .filter({ hasText: /^town$/ })
+    .first();
+  const before = await neighbor.boundingBox();
+  const anchor = await first.boundingBox();
+  const edge = anchor.x + anchor.width + 22;
+  await page.mouse.move(anchor.x + 8, anchor.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(edge, anchor.y + 31, { steps: 12 });
+  await page.waitForFunction(
+    (x) =>
+      [...document.querySelectorAll(".token")]
+        .find((n) => n.textContent === "town")
+        .getBoundingClientRect().left > x,
+    edge,
+  );
+  const moved = await neighbor.boundingBox();
+  assert.deepEqual(await first.boundingBox(), anchor);
+  assert.equal(moved.y, before.y);
+  assert(moved.x - before.x >= 22 && moved.x - before.x <= 26);
+  const extension = await page.locator(".writing path").getAttribute("d");
+  await page.mouse.up();
+  await page.mouse.move(moved.x + 5, moved.y + 14);
+  await page.mouse.down();
+  await page.mouse.move(moved.x + 25, moved.y + 38, { steps: 5 });
+  await page.mouse.up();
+  await visible(".token:has-text('town') .originalInk path");
+  const extensionPath = first.locator(".originalInk path").last();
+  assert.equal(await extensionPath.getAttribute("d"), extension);
+  const a = await extensionPath.boundingBox();
+  const b = await neighbor.locator(".originalInk path").boundingBox();
+  assert(b.x > a.x + a.width + 3);
+  await capture("adjacent");
+  await click("#zoomIn");
+  assert.equal(await extensionPath.getAttribute("d"), extension);
+  await click("#zoomReset");
+  await click("#inkBack");
+  await click("#inkBack");
+  assert.deepEqual(await neighbor.boundingBox(), before);
   await click("#zoomIn");
   assert.equal(await checkGeometry(), 1.25);
   await click("#zoomReset");

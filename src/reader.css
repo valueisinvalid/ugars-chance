@@ -1657,6 +1657,9 @@ button.articleLink::after {
   margin-right: calc(-1 * var(--ink-margin, 0px));
   padding-right: var(--ink-margin, 0px);
 }
+.freehand .inkGap {
+  word-spacing: var(--extra, 0px);
+}
 .freehand .token,
 .freehand .token:has(.gloss) {
   display: inline-flex;

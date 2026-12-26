@@ -1,5 +1,5 @@
 import { readerZoom } from "./zoom.js";
-import { directInk, fitInk } from "./direct.js";
+import { directInk, fitInk, spaceInk } from "./direct.js";
 import { tokens, context, relocate, sentenceAt } from "./annotations.js";
 import { handwriting, penPad, preview } from "./ink.js";
 
@@ -249,7 +249,7 @@ export function createStudy({
     if (!node || node.firstChild.data !== note.word) return;
     node.querySelector(".gloss")?.remove();
     node.querySelector(".originalInk")?.remove();
-    if (!notes.has(note.id)) return;
+    if (!notes.has(note.id)) return spaceInk(node);
     const label = element("span", "");
     label.className = "gloss";
     label.lang = "tr";
@@ -264,6 +264,7 @@ export function createStudy({
     if (note.strokes.length) label.append(preview(note));
     if (note.meaning) label.append(element("span", note.meaning));
     node.append(label);
+    spaceInk(node);
   }
   function count() {
     $("articleNotes").querySelector("b").textContent = currentNotes(
@@ -275,6 +276,12 @@ export function createStudy({
     pen = value;
     body.classList.toggle("freehand", pen);
     zoom.layout();
+    if (!pen)
+      for (const gap of body.querySelectorAll(".inkGap"))
+        gap.replaceWith(gap.firstChild);
+    else
+      for (const svg of body.querySelectorAll(".originalInk"))
+        spaceInk(svg.parentElement);
     $("inkBack").hidden = !pen;
     $("typeMode").setAttribute("aria-pressed", String(!pen));
     $("penMode").setAttribute("aria-pressed", String(pen));
